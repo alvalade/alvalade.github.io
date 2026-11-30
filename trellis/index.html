@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trellis explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="page-head">
+        <div class="head-row">
+            <h1 data-i18n="title">Trellis explorer</h1>
+            <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Language">
+                <button type="button" data-lang="en">EN</button>
+                <button type="button" data-lang="fr">FR</button>
+            </div>
+        </div>
+        <p class="sub" data-i18n="subtitle">Tailbiting convolutional codes &middot; one binary input &middot; generators in octal</p>
+    </header>
+
+    <main>
+        <form id="config" class="panel config" autocomplete="off">
+            <div class="field">
+                <label for="gens" data-i18n="gens">Generators (octal)</label>
+                <input id="gens" value="5 7" data-i18n-placeholder="gensPh" placeholder="e.g. 5 7  or  133 171" spellcheck="false">
+            </div>
+            <div class="field narrow">
+                <label for="ntrans" id="ntrans-label">Transitions</label>
+                <input id="ntrans" type="number" min="1" max="4096" value="8">
+            </div>
+            <div class="field">
+                <span class="field-label" data-i18n="encLabel">Encoder</span>
+                <div class="seg" role="radiogroup">
+                    <label><input type="radio" name="enc" value="ff" checked><span data-i18n="encFF">Feedforward</span></label>
+                    <label><input type="radio" name="enc" value="rsc"><span data-i18n="encRSC">Recursive (RSC)</span></label>
+                </div>
+            </div>
+            <div class="field">
+                <span class="field-label" data-i18n="termLabel">Termination</span>
+                <div class="seg" role="radiogroup">
+                    <label><input type="radio" name="term" value="tb" checked><span data-i18n="termTB">Tailbiting (TB)</span></label>
+                    <label><input type="radio" name="term" value="zt"><span data-i18n="termZT">Zero-tail (ZT)</span></label>
+                </div>
+            </div>
+            <div class="field grow">
+                <label for="msg" data-i18n="msg">Message (0s and 1s)</label>
+                <input id="msg" value="10110010" data-i18n-placeholder="msgPh" placeholder="e.g. 1 0 1 1 0 0 1 0" spellcheck="false">
+            </div>
+            <div class="actions">
+                <button type="submit" class="primary" data-i18n="draw">Draw</button>
+                <button type="button" id="random" data-i18n="random">Random message</button>
+            </div>
+        </form>
+
+        <p id="status" class="status" role="status"></p>
+
+        <section class="panel viewer">
+            <div class="toolbar">
+                <div class="zoom" role="group">
+                    <span class="zoom-label" data-i18n="zoomBoth">Zoom</span>
+                    <button type="button" data-zoom="both" data-dir="in" data-i18n-title="zoomIn" title="Zoom in">+</button>
+                    <button type="button" data-zoom="both" data-dir="out" data-i18n-title="zoomOut" title="Zoom out">&minus;</button>
+                </div>
+                <div class="zoom" role="group">
+                    <span class="zoom-label" data-i18n="zoomTime">Time &harr;</span>
+                    <button type="button" data-zoom="x" data-dir="in" data-i18n-title="zoomIn" title="Zoom in">+</button>
+                    <button type="button" data-zoom="x" data-dir="out" data-i18n-title="zoomOut" title="Zoom out">&minus;</button>
+                </div>
+                <div class="zoom" role="group">
+                    <span class="zoom-label" data-i18n="zoomStates">States &varr;</span>
+                    <button type="button" data-zoom="y" data-dir="in" data-i18n-title="zoomIn" title="Zoom in">+</button>
+                    <button type="button" data-zoom="y" data-dir="out" data-i18n-title="zoomOut" title="Zoom out">&minus;</button>
+                </div>
+                <button type="button" id="fit" class="fit" data-i18n="fit" data-i18n-title="fitTitle" title="Fit the whole trellis">Fit</button>
+                <button type="button" id="export-tikz" class="fit" data-i18n="exportTikz">Export TikZ</button>
+                <span class="legend">
+                    <span class="swatch zero"></span><span data-i18n="input0">input 0</span>
+                    <span class="swatch one"></span><span data-i18n="input1">input 1</span>
+                </span>
+                <button type="button" id="show-prev" class="fit toggle" aria-pressed="true"><span class="swatch ghost"></span><span data-i18n="prevPath">Previous path</span></button>
+                <div class="hint">
+                    <span data-i18n="hintNav"></span>
+                    <span data-i18n="hintClick"></span>
+                </div>
+            </div>
+            <div class="canvas-wrap" id="canvas-wrap">
+                <canvas id="trellis"></canvas>
+                <div id="tooltip" class="tooltip" hidden></div>
+            </div>
+        </section>
+
+        <section class="panel output">
+            <h2 data-i18n="output">Output</h2>
+            <dl id="summary" class="summary"></dl>
+
+            <div class="bits-block">
+                <div class="bits-head">
+                    <h3 data-i18n="inputMsg">Input message</h3>
+                </div>
+                <div id="input-bits" class="bits"></div>
+            </div>
+
+            <div class="bits-block">
+                <div class="bits-head">
+                    <h3 data-i18n="encodedMsg">Encoded message</h3>
+                    <button type="button" id="copy" class="small" data-i18n="copy">Copy</button>
+                </div>
+                <div id="codeword" class="bits"></div>
+            </div>
+
+            <details class="steps">
+                <summary data-i18n="steps">Step-by-step table</summary>
+                <div class="table-wrap">
+                    <table id="steps"></table>
+                </div>
+            </details>
+        </section>
+
+        <section class="panel dmin">
+            <div class="bits-head">
+                <h2 data-i18n="dminTitle">Minimum distance</h2>
+                <button type="button" id="dmin-run" class="small" data-i18n="dminCompute">Compute</button>
+            </div>
+            <div id="dmin-result"></div>
+            <p class="dim note" id="dmin-note"></p>
+        </section>
+    </main>
+
+    <dialog id="tikz-dialog" class="dialog">
+        <form method="dialog" class="dialog-body">
+            <div class="dialog-head">
+                <h2 data-i18n="tikzTitle">TikZ export</h2>
+                <button class="small" data-i18n="close">Close</button>
+            </div>
+            <div class="dialog-options">
+                <label class="opt"><input type="radio" name="tikz-scope" value="visible" checked> <span data-i18n="tikzVisible">Visible region</span></label>
+                <label class="opt"><input type="radio" name="tikz-scope" value="all"> <span data-i18n="tikzAll">Whole trellis</span></label>
+                <label class="opt"><input type="checkbox" id="tikz-branches" checked> <span data-i18n="tikzBranches">All branches</span></label>
+                <label class="opt"><input type="checkbox" id="tikz-labels" checked> <span data-i18n="tikzLabels">Labels on the path</span></label>
+                <label class="opt"><input type="checkbox" id="tikz-prev"> <span data-i18n="prevPath">Previous path</span></label>
+            </div>
+            <textarea id="tikz-code" readonly spellcheck="false"></textarea>
+            <div class="dialog-foot">
+                <span id="tikz-info" class="dim"></span>
+                <button type="button" id="tikz-copy" data-i18n="copy">Copy</button>
+                <button type="button" id="tikz-download" class="primary" data-i18n="download">Download .tex</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="trellis.js"></script>
+</body>
+</html>
