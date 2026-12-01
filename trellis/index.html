@@ -4,15 +4,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Trellis explorer</title>
+    <script>
+        // Apply a saved light/dark choice before the first paint (no flash).
+        try {
+            const t = localStorage.getItem('trellis-theme');
+            if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch { /* storage unavailable */ }
+    </script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header class="page-head">
         <div class="head-row">
             <h1 data-i18n="title">Trellis explorer</h1>
-            <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Language">
-                <button type="button" data-lang="en">EN</button>
-                <button type="button" data-lang="fr">FR</button>
+            <div class="head-tools">
+                <div class="theme" role="group" data-i18n-aria="themeLabel" aria-label="Theme">
+                    <button type="button" data-theme-choice="auto" data-i18n-title="themeAuto" title="Follow the system">&#9680;</button>
+                    <button type="button" data-theme-choice="light" data-i18n-title="themeLight" title="Light">&#9728;</button>
+                    <button type="button" data-theme-choice="dark" data-i18n-title="themeDark" title="Dark">&#9790;</button>
+                </div>
+                <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Language">
+                    <button type="button" data-lang="en">EN</button>
+                    <button type="button" data-lang="fr">FR</button>
+                </div>
             </div>
         </div>
         <p class="sub" data-i18n="subtitle">Tailbiting convolutional codes &middot; one binary input &middot; generators in octal</p>
@@ -72,7 +86,7 @@
                     <button type="button" data-zoom="y" data-dir="out" data-i18n-title="zoomOut" title="Zoom out">&minus;</button>
                 </div>
                 <button type="button" id="fit" class="fit" data-i18n="fit" data-i18n-title="fitTitle" title="Fit the whole trellis">Fit</button>
-                <button type="button" id="export-tikz" class="fit" data-i18n="exportTikz">Export TikZ</button>
+                <button type="button" id="export-open" class="fit" data-i18n="exportFigure">Export figure</button>
                 <span class="legend">
                     <span class="swatch zero"></span><span data-i18n="input0">input 0</span>
                     <span class="swatch one"></span><span data-i18n="input1">input 1</span>
@@ -126,25 +140,32 @@
         </section>
     </main>
 
-    <dialog id="tikz-dialog" class="dialog">
+    <dialog id="export-dialog" class="dialog">
         <form method="dialog" class="dialog-body">
             <div class="dialog-head">
-                <h2 data-i18n="tikzTitle">TikZ export</h2>
+                <div class="dialog-title">
+                    <h2 data-i18n="exportTitle">Export</h2>
+                    <!-- one radio per format, filled from EXPORTERS in trellis.js -->
+                    <div class="seg" id="export-formats" role="radiogroup" data-i18n-aria="exportFormat" aria-label="Export format"></div>
+                </div>
                 <button class="small" data-i18n="close">Close</button>
             </div>
-            <div class="dialog-options">
-                <label class="opt"><input type="radio" name="tikz-scope" value="visible" checked> <span data-i18n="tikzVisible">Visible region</span></label>
-                <label class="opt"><input type="radio" name="tikz-scope" value="all"> <span data-i18n="tikzAll">Whole trellis</span></label>
-                <label class="opt"><input type="checkbox" id="tikz-branches" checked> <span data-i18n="tikzBranches">All branches</span></label>
-                <label class="opt"><input type="checkbox" id="tikz-labels" checked> <span data-i18n="tikzLabels">Labels on the path</span></label>
-                <label class="opt"><input type="checkbox" id="tikz-prev"> <span data-i18n="prevPath">Previous path</span></label>
-                <label class="opt"><input type="checkbox" id="tikz-standalone"> <span data-i18n="tikzStandalone">Standalone document</span></label>
+            <!-- Every input with data-opt="name" is passed to the exporters as opts.name.
+                 Wrap format-specific options in an element with data-formats="id …". -->
+            <div class="dialog-options" id="export-options">
+                <label class="opt"><input type="radio" name="export-scope" data-opt="scope" value="visible" checked> <span data-i18n="exportVisible">Visible region</span></label>
+                <label class="opt"><input type="radio" name="export-scope" data-opt="scope" value="all"> <span data-i18n="exportAll">Whole trellis</span></label>
+                <label class="opt"><input type="checkbox" data-opt="branches" checked> <span data-i18n="exportBranches">All branches</span></label>
+                <label class="opt"><input type="checkbox" id="export-labels" data-opt="labels" checked> <span data-i18n="exportLabels">Labels on the path</span></label>
+                <label class="opt"><input type="checkbox" id="export-prev" data-opt="prev"> <span data-i18n="prevPath">Previous path</span></label>
+                <label class="opt" data-formats="tikz"><input type="checkbox" data-opt="standalone"> <span data-i18n="tikzStandalone">Standalone document</span></label>
             </div>
-            <textarea id="tikz-code" readonly spellcheck="false"></textarea>
+            <div id="export-preview" class="export-preview" hidden></div>
+            <textarea id="export-code" readonly spellcheck="false"></textarea>
             <div class="dialog-foot">
-                <span id="tikz-info" class="dim"></span>
-                <button type="button" id="tikz-copy" data-i18n="copy">Copy</button>
-                <button type="button" id="tikz-download" class="primary" data-i18n="download">Download .tex</button>
+                <span id="export-info" class="dim"></span>
+                <button type="button" id="export-copy" data-i18n="copy">Copy</button>
+                <button type="button" id="export-download" class="primary">Download</button>
             </div>
         </form>
     </dialog>

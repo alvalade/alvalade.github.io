@@ -22,8 +22,10 @@
     color-scheme: light;
 }
 
+/* Dark palette: follows the system unless the theme switch forces a choice
+   (data-theme="light" / "dark" on <html>). Keep both blocks identical. */
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
         --bg: #14161a;
         --panel: #1c1f25;
         --canvas: #1a1d22;
@@ -44,6 +46,27 @@
         --error: #ff8a80;
         color-scheme: dark;
     }
+}
+:root[data-theme="dark"] {
+    --bg: #14161a;
+    --panel: #1c1f25;
+    --canvas: #1a1d22;
+    --gutter: #20242b;
+    --fg: #e6e7ea;
+    --muted: #9096a0;
+    --border: #33373f;
+    --grid: #262a31;
+    --node: #1a1d22;
+    --node-stroke: #6b717b;
+    --path-node: #e6e7ea;
+    --c0: #6ea0ff;
+    --c1: #ff6b6b;
+    --c0-soft: #1f3157;
+    --c1-soft: #4a2226;
+    --accent-soft: rgba(245, 180, 40, 0.14);
+    --tail: rgba(200, 200, 200, 0.07);
+    --error: #ff8a80;
+    color-scheme: dark;
 }
 
 /* ---------- Page ---------- */
@@ -66,10 +89,11 @@ body {
 .page-head h1 { margin: 0; font-size: 1.6rem; }
 .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-.lang { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.lang button { border: 0; border-radius: 0; padding: 4px 10px; font-size: 0.82rem; background: var(--panel); color: var(--muted); }
-.lang button + button { border-left: 1px solid var(--border); }
-.lang button.active { background: var(--fg); color: var(--panel); }
+.head-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lang, .theme { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.lang button, .theme button { border: 0; border-radius: 0; padding: 4px 10px; font-size: 0.82rem; background: var(--panel); color: var(--muted); }
+.lang button + button, .theme button + button { border-left: 1px solid var(--border); }
+.lang button.active, .theme button.active { background: var(--fg); color: var(--panel); }
 .page-head .sub { margin: 2px 0 0; color: var(--muted); }
 
 .panel {
@@ -279,7 +303,9 @@ tr.hl td { background: var(--accent-soft); }
     .summary dd { margin-bottom: 6px; }
 }
 
-/* ---------- TikZ export dialog ---------- */
+/* ---------- Export menu and dialog ---------- */
+[hidden] { display: none !important; }
+
 .dialog {
     width: min(900px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
@@ -295,11 +321,24 @@ tr.hl td { background: var(--accent-soft); }
 .dialog-body { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dialog-head h2 { margin: 0; }
+.dialog-title { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
 .dialog-options { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
 .opt { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); font-size: 0.9rem; cursor: pointer; }
 
-#tikz-code {
+/* The preview always sits on white: exported images use print colours. */
+.export-preview {
+    max-height: min(38vh, 420px);
+    overflow: auto;
+    padding: 8px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-align: center;
+}
+.export-preview svg { max-width: 100%; height: auto; }
+
+#export-code {
     width: 100%;
     height: min(55vh, 520px);
     resize: vertical;
@@ -312,6 +351,8 @@ tr.hl td { background: var(--accent-soft); }
     white-space: pre;
     overflow: auto;
 }
+
+.dialog.has-preview #export-code { height: min(22vh, 240px); }
 
 .dialog-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .dialog-foot .dim { flex: 1 1 12em; font-size: 0.85rem; }

@@ -43,6 +43,10 @@
             title: 'Trellis explorer',
             subtitle: 'Convolutional codes with one binary input · tailbiting or zero-tail · feedforward or recursive · generators in octal',
             langLabel: 'Language',
+            themeLabel: 'Theme',
+            themeAuto: 'Follow the system',
+            themeLight: 'Light',
+            themeDark: 'Dark',
             gens: 'Generators (octal)',
             gensPh: 'e.g. 5 7  or  133 171',
             ntransTB: 'Transitions',
@@ -123,21 +127,23 @@
             tailForced: 'Tail inputs are forced by the termination and cannot be flipped.',
             unreachable: ({ state, t }) => `State ${state} cannot be reached at t = ${t}.`,
             routed: ({ state, t, list }) => `Path routed through state ${state} at t = ${t} (changed ${list}).`,
-            exportTikz: 'Export TikZ',
-            tikzTitle: 'TikZ export',
+            exportFigure: 'Export figure',
+            exportFormat: 'Export format',
+            exportTitle: 'Export',
             close: 'Close',
-            tikzVisible: 'Visible region',
-            tikzAll: 'Whole trellis',
-            tikzBranches: 'All branches',
-            tikzLabels: 'Labels on the path',
+            exportVisible: 'Visible region',
+            exportAll: 'Whole trellis',
+            exportBranches: 'All branches',
+            exportLabels: 'Labels on the path',
             tikzStandalone: 'Standalone document',
-            download: 'Download .tex',
-            tikzInfo: ({ cols, rows, lines, standalone }) => `${cols} transition${cols === 1 ? '' : 's'} × ${rows} states · ${lines} lines · ${standalone ? 'compiles on its own (pdflatex)' : 'needs \\usepackage{tikz}'}`,
-            dminTitle: 'Minimum distance',
+            download: ({ ext }) => `Download .${ext}`,
+            exportInfo: ({ cols, rows, lines, kb }) => `${cols} transition${cols === 1 ? '' : 's'} × ${rows} states · ${lines} lines, ${kb} kB`,
+            tikzNote: 'needs \\usepackage{tikz}',
+            tikzNoteStandalone: 'compiles on its own (pdflatex)',
+            svgNote: 'vector image for browsers, Inkscape, slides…',            dminTitle: 'Minimum distance',
             dminCompute: 'Compute',
             dminComputing: ({ pct }) => `Searching all paths… ${pct}%`,
-            dminLarge: 'Large code: click "Compute" to run the exact search (it may take a few seconds).',
-            dminRtz: 'Lowest-weight RTZ path',
+            dminLarge: 'Large code: click "Compute" to run the exact search (it may take a few seconds).',            dminRtz: 'Lowest-weight RTZ path',
             dminRtzVal: ({ w, L }) => `weight ${w} (leaves state 0 and returns after ${L} transitions)`,
             dminNoneRtz: ({ L }) => `none (a detour needs at least ${L} transitions)`,
             dminCycle: 'Lowest-weight TB cycle avoiding state 0',
@@ -152,6 +158,10 @@
             title: 'Explorateur de treillis',
             subtitle: 'Codes convolutifs à une entrée binaire · circulaires ou fermés à zéro · non récursifs ou récursifs · générateurs en octal',
             langLabel: 'Langue',
+            themeLabel: 'Thème',
+            themeAuto: 'Suivre le système',
+            themeLight: 'Clair',
+            themeDark: 'Sombre',
             gens: 'Générateurs (octal)',
             gensPh: 'ex. 5 7  ou  133 171',
             ntransTB: 'Transitions',
@@ -232,21 +242,23 @@
             tailForced: 'Les entrées de fermeture sont imposées et ne peuvent pas être inversées.',
             unreachable: ({ state, t }) => `L'état ${state} est inaccessible en t = ${t}.`,
             routed: ({ state, t, list }) => `Chemin dévié par l'état ${state} en t = ${t} (modifié : ${list}).`,
-            exportTikz: 'Exporter en TikZ',
-            tikzTitle: 'Export TikZ',
+            exportFigure: 'Exporter la figure',
+            exportFormat: "Format d'export",
+            exportTitle: 'Exporter',
             close: 'Fermer',
-            tikzVisible: 'Zone visible',
-            tikzAll: 'Treillis complet',
-            tikzBranches: 'Toutes les branches',
-            tikzLabels: 'Étiquettes sur le chemin',
+            exportVisible: 'Zone visible',
+            exportAll: 'Treillis complet',
+            exportBranches: 'Toutes les branches',
+            exportLabels: 'Étiquettes sur le chemin',
             tikzStandalone: 'Document autonome (standalone)',
-            download: 'Télécharger .tex',
-            tikzInfo: ({ cols, rows, lines, standalone }) => `${cols} transition${cols > 1 ? 's' : ''} × ${rows} états · ${lines} lignes · ${standalone ? 'compilable tel quel (pdflatex)' : 'nécessite \\usepackage{tikz}'}`,
-            dminTitle: 'Distance minimale',
+            download: ({ ext }) => `Télécharger .${ext}`,
+            exportInfo: ({ cols, rows, lines, kb }) => `${cols} transition${cols > 1 ? 's' : ''} × ${rows} états · ${lines} lignes, ${kb} ko`,
+            tikzNote: 'nécessite \\usepackage{tikz}',
+            tikzNoteStandalone: 'compilable tel quel (pdflatex)',
+            svgNote: 'image vectorielle pour navigateurs, Inkscape, diapos…',            dminTitle: 'Distance minimale',
             dminCompute: 'Calculer',
             dminComputing: ({ pct }) => `Recherche sur tous les chemins… ${pct} %`,
-            dminLarge: 'Code de grande taille : cliquer sur « Calculer » pour lancer la recherche exacte (quelques secondes possibles).',
-            dminRtz: 'Chemin RTZ de poids minimal',
+            dminLarge: 'Code de grande taille : cliquer sur « Calculer » pour lancer la recherche exacte (quelques secondes possibles).',            dminRtz: 'Chemin RTZ de poids minimal',
             dminRtzVal: ({ w, L }) => `poids ${w} (quitte l'état 0 et y revient après ${L} transitions)`,
             dminNoneRtz: ({ L }) => `aucun (un détour demande au moins ${L} transitions)`,
             dminCycle: 'Cycle TB de poids minimal évitant l\'état 0',
@@ -355,13 +367,23 @@
 
     // Map s -> s + A^N s. Tailbiting is well defined iff it is a bijection;
     // its inverse gives the circulation state from the zero-state response.
+    // A (zero-input transition) is linear, so A^N s is the XOR of A^N e_i over
+    // the bits i of s: only m walks of length N are needed, then O(S).
     function tbInverse(code, N) {
-        const { S, next } = code;
+        const { S, m, next } = code;
+        const col = new Int32Array(m);
+        for (let i = 0; i < m; i++) {
+            let p = 1 << i;
+            for (let t = 0; t < N && p; t++) p = next[2 * p];
+            col[i] = p;
+        }
+        const img = new Int32Array(S);          // A^N s
         const inv = new Int32Array(S).fill(-1);
-        for (let s = 0; s < S; s++) {
-            let p = s;
-            for (let t = 0; t < N && p; t++) p = next[2 * p];   // A^N s (A = zero-input transition)
-            const f = s ^ p;
+        inv[0] = 0;
+        for (let s = 1; s < S; s++) {
+            const low = s & -s;
+            img[s] = img[s ^ low] ^ col[31 - Math.clz32(low)];
+            const f = s ^ img[s];
             if (inv[f] >= 0) return null;
             inv[f] = s;
         }
@@ -369,20 +391,24 @@
     }
 
     // First few lengths N for which I + A^N is singular (recursive codes only).
+    // That happens iff A^N d = d for some nonzero d, i.e. iff a nonzero state
+    // lies on a zero-input cycle whose length divides N. So: find the cycle
+    // lengths of s -> A s once (O(S)), then test divisibility.
     function rstbBadLengths(code) {
         const { S, next } = code;
-        const P = new Int32Array(S);
-        for (let s = 0; s < S; s++) P[s] = s;
-        const seen = new Uint8Array(S);
+        const mark = new Uint8Array(S);         // 0 unseen, 1 on current walk, 2 done
+        const pos = new Int32Array(S);
+        const lengths = new Set();
+        for (let start = 1; start < S; start++) {
+            if (mark[start]) continue;
+            let s = start, k = 0;
+            while (mark[s] === 0) { mark[s] = 1; pos[s] = k++; s = next[2 * s]; }
+            if (mark[s] === 1 && s !== 0) lengths.add(k - pos[s]);
+            for (let p = start; mark[p] === 1; p = next[2 * p]) mark[p] = 2;
+        }
         const bad = [];
-        for (let L = 1; L <= MAX_N && bad.length < BAD_N_SHOWN; L++) {
-            for (let s = 0; s < S; s++) P[s] = next[2 * P[s]];
-            seen.fill(0);
-            for (let s = 0; s < S; s++) {
-                const f = s ^ P[s];
-                if (seen[f]) { bad.push(L); break; }
-                seen[f] = 1;
-            }
+        for (let N = 1; N <= MAX_N && bad.length < BAD_N_SHOWN; N++) {
+            for (const L of lengths) if (N % L === 0) { bad.push(N); break; }
         }
         return bad;
     }
@@ -596,9 +622,10 @@
 
     // Make the path go through (t, s) by changing as few as possible of the
     // m information bits just before t (wrapping around in tailbiting mode).
-    // Brute force over these bits (at most 2^m encodings), which works for
-    // every mode, including recursive tailbiting where the start state depends
-    // on the whole message.
+    // The encoder is linear in every mode (including recursive tailbiting,
+    // where the start state depends on the whole message), so the state at t
+    // is c + sum_j w_j v_j over the chosen bits w: m + 1 encodings give c and
+    // the v_j, then all 2^m choices are scanned with one XOR each.
     function routeThrough(t, s) {
         const { code, N, term, u } = app;
         const tc = term === 'tb' && t === N ? 0 : t;
@@ -609,21 +636,35 @@
             else if (i < 0 || i >= N) continue;
             if (!pos.includes(i)) pos.push(i);
         }
-        const trial = u.slice();
-        let best = null, bestD = INF;
-        for (let w = 0; w < (1 << pos.length); w++) {
-            let d = 0;
-            pos.forEach((i, j) => {
-                trial[i] = (w >> j) & 1;
-                if (trial[i] !== u[i]) d++;
-            });
-            if (d >= bestD) continue;
-            if (encode(code, trial, term, app.tbInv).states[t] === s) {
-                bestD = d;
-                best = trial.slice();
+        const stateAt = bits => encode(code, bits, term, app.tbInv).states[t];
+        const base = u.slice();
+        for (const i of pos) base[i] = 0;
+        const c = stateAt(base);
+        const v = pos.map(i => {
+            base[i] = 1;
+            const d = stateAt(base) ^ c;
+            base[i] = 0;
+            return d;
+        });
+        let w0 = 0;                             // current values of the chosen bits
+        pos.forEach((i, j) => { if (u[i]) w0 |= 1 << j; });
+
+        const count = 1 << pos.length;
+        const val = new Int32Array(count);
+        val[0] = c;
+        let bestW = -1, bestD = INF;
+        for (let w = 0; w < count; w++) {
+            if (w) {
+                const low = w & -w;
+                val[w] = val[w ^ low] ^ v[31 - Math.clz32(low)];
             }
+            if (val[w] !== s) continue;
+            const d = popcount(w ^ w0);
+            if (d < bestD) { bestD = d; bestW = w; }
         }
-        if (!best) return false;
+        if (bestW < 0) return false;
+        const best = u.slice();
+        pos.forEach((i, j) => { best[i] = (bestW >> j) & 1; });
         const list = pos.filter(i => best[i] !== u[i])
             .sort((a, b) => a - b)
             .map(i => `u[${i}] ${u[i]}→${best[i]}`)
@@ -1268,29 +1309,70 @@
         setStatus([['dminShown', { w: r.w }]]);
     });
 
-    // ===== TikZ export =====
-    const tikz = {
-        dialog: $('tikz-dialog'),
-        code: $('tikz-code'),
-        info: $('tikz-info'),
-        branches: $('tikz-branches'),
-        labels: $('tikz-labels'),
-        prev: $('tikz-prev'),
-        standalone: $('tikz-standalone'),
-        copy: $('tikz-copy'),
-        download: $('tikz-download'),
+    // ===== Export (TikZ, SVG, …) =====
+    // buildScene() turns the current trellis into a format-neutral list of things
+    // to draw (in trellis units: x = transitions, y = states, origin at the
+    // top-left node of the exported range). Each format in EXPORTERS renders that
+    // scene to text. To add a format:
+    //   1. add an entry to EXPORTERS (id, label, ext, mime, note, render, preview?);
+    //      it appears automatically as a choice in the dialog's format switch;
+    //   2. for format-specific options, add an input with data-opt="name" to
+    //      #export-options, wrapped in an element with data-formats="<id>"; it
+    //      reaches render() as opts.name.
+    const EXPORTERS = [
+        {
+            id: 'tikz', label: 'TikZ', ext: 'tex', mime: 'text/x-tex',
+            render: renderTikz,
+            note: o => tr(o.standalone ? 'tikzNoteStandalone' : 'tikzNote'),
+        },
+        {
+            id: 'svg', label: 'SVG', ext: 'svg', mime: 'image/svg+xml',
+            render: renderSvg,
+            preview: true,          // the output can be shown as-is in the dialog
+            note: () => tr('svgNote'),
+        },
+    ];
+
+    // Print colours shared by the exporters (light theme, as in the TikZ output).
+    const EXPORT_COL = ['#2563eb', '#dc2626'];
+
+    const exp = {
+        dialog: $('export-dialog'),
+        formats: $('export-formats'),
+        options: $('export-options'),
+        preview: $('export-preview'),
+        code: $('export-code'),
+        info: $('export-info'),
+        labels: $('export-labels'),
+        prev: $('export-prev'),
+        copy: $('export-copy'),
+        download: $('export-download'),
+        format: EXPORTERS[0].id,    // last format used, kept while the page is open
     };
-    const tikzScope = () => radioValue('tikz-scope');
-    const tikzOpts = () => ({
-        scope: tikzScope(),
-        branches: tikz.branches.checked,
-        labels: tikz.labels.checked,
-        prev: tikz.prev.checked,
-        standalone: tikz.standalone.checked,
-    });
+    const exporter = () => EXPORTERS.find(e => e.id === exp.format) ?? EXPORTERS[0];
+
+    for (const e of EXPORTERS) {
+        const lab = document.createElement('label');
+        const radio = Object.assign(document.createElement('input'), { type: 'radio', name: 'export-format', value: e.id });
+        const span = document.createElement('span');
+        span.textContent = e.label;
+        lab.append(radio, span);
+        exp.formats.append(lab);
+    }
+
+    // Collects every [data-opt] input of the dialog into { name: value }.
+    function exportOpts() {
+        const o = {};
+        for (const el of exp.options.querySelectorAll('[data-opt]')) {
+            if (el.type === 'radio') { if (el.checked) o[el.dataset.opt] = el.value; }
+            else if (el.type === 'checkbox') o[el.dataset.opt] = el.checked;
+            else o[el.dataset.opt] = el.value;
+        }
+        return o;
+    }
 
     // Columns and rows fully inside the canvas (falls back to the whole trellis).
-    function tikzRange(scope) {
+    function exportRange(scope) {
         const { T, code } = app;
         const S = code.S;
         if (scope === 'visible') {
@@ -1304,36 +1386,114 @@
         return { tA: 0, tB: T, sA: 0, sB: S - 1 };
     }
 
-    function buildTikz({ scope, branches, labels, prev: withPrev, standalone }) {
+    // Format-neutral description of the picture. Coordinates are in trellis
+    // units relative to (tA, sA); y grows downwards (state 0 at the top).
+    // xu / yu give the suggested size of one unit in cm.
+    function buildScene({ scope, branches, labels, prev: withPrev }) {
         const { code, N, T, term, enc } = app;
         const prev = withPrev ? app.prev : null;
         const { m, n, next, tokens, K, S, rec } = code;
         const uAll = enc.uAll;
         const valid = validFn();
-        const { tA, tB, sA, sB } = tikzRange(scope);
+        const { tA, tB, sA, sB } = exportRange(scope);
         const cols = tB - tA, rows = sB - sA + 1;
         const inRows = s => s >= sA && s <= sB;
-        const P = (t, s) => `(${t - tA},${s - sA})`;
-        const xu = clamp(16 / cols, 0.4, 1.6);                    // cm per transition
-        const yu = clamp(12 / Math.max(rows - 1, 1), 0.25, 0.8);  // cm per state
-        const f2 = v => String(+v.toFixed(2));
+        const seg = (t, s, s2, b) => ({ x1: t - tA, y1: s - sA, x2: t + 1 - tA, y2: s2 - sA, b });
         const codeword = Array.from(enc.outs, o => bin(o, n)).join(' ');
         const kind = `${rec ? 'recursive systematic' : 'feedforward'}, ${term === 'tb' ? 'tailbiting' : `zero-tail (${m} tail transitions)`}`;
 
+        const sc = {
+            cols, rows,
+            xu: clamp(16 / cols, 0.4, 1.6),                     // cm per transition
+            yu: clamp(12 / Math.max(rows - 1, 1), 0.25, 0.8),   // cm per state
+            header: [
+                `Trellis of the convolutional code (${tokens.join(', ')})_8: ${kind}`,
+                `K = ${K}, ${S} states, ${n} output bits per transition${rec ? `, feedback polynomial ${tokens[0]}_8` : ''}`,
+                'Generated by the trellis explorer.',
+                `Inputs   u = ${uAll.join('')}`,
+                `Codeword c = ${codeword}`,
+                `Shown: t = ${tA}..${tB}, states ${bin(sA, m)}..${bin(sB, m)} (state bits: most recent first)`,
+            ],
+            tail: null,         // { x1, x2 }: shaded zero-tail band
+            timeLabels: [],     // { x, text }: above the top row
+            stateLabels: [],    // { y, text }: left of the first column
+            branches: [],       // { x1, y1, x2, y2, b }
+            prev: [],           // same, previous path where it differs
+            path: [],           // same + label (string or null)
+            states: [],         // { x, y, on }
+            prevStates: [],     // { x, y }
+            rings: [],          // { x, y }: tailbiting start/end state
+        };
+
+        if (term === 'zt' && tB > N) sc.tail = { x1: Math.max(N, tA) - tA, x2: tB - tA };
+
+        const tStride = niceStride(cols / 40);
+        for (let t = tA; t <= tB; t++) {
+            if (t % tStride === 0) sc.timeLabels.push({ x: t - tA, text: String(t) });
+        }
+        const sStride = niceStride(rows / 40);
+        for (let s = sA; s <= sB; s++) {
+            if (s % sStride === 0) sc.stateLabels.push({ y: s - sA, text: bin(s, m) });
+        }
+
+        if (branches) {
+            for (let t = tA; t < tB; t++) {
+                for (let s = sA; s <= sB; s++) {
+                    if (!valid(t, s)) continue;
+                    for (const b of [0, 1]) {
+                        const s2 = next[2 * s + b];
+                        if (inRows(s2) && valid(t + 1, s2)) sc.branches.push(seg(t, s, s2, b));
+                    }
+                }
+            }
+        }
+
+        if (prev) {
+            for (let t = tA; t < tB; t++) {
+                const s = prev.states[t], s2 = prev.states[t + 1];
+                if (ghostAt(prev, enc, t) && inRows(s) && inRows(s2)) sc.prev.push(seg(t, s, s2, prev.uAll[t]));
+            }
+        }
+
+        for (let t = tA; t < tB; t++) {
+            const s = enc.states[t], s2 = enc.states[t + 1];
+            if (!inRows(s) || !inRows(s2)) continue;
+            sc.path.push({ ...seg(t, s, s2, uAll[t]), label: labels ? `${uAll[t]}/${bin(enc.outs[t], n)}` : null });
+        }
+
+        for (let t = tA; t <= tB; t++) {
+            for (let s = sA; s <= sB; s++) {
+                if (valid(t, s)) sc.states.push({ x: t - tA, y: s - sA, on: enc.states[t] === s });
+            }
+        }
+        if (prev) {
+            for (let t = tA; t <= tB; t++) {
+                const ps = prev.states[t];
+                if (ps !== enc.states[t] && inRows(ps)) sc.prevStates.push({ x: t - tA, y: ps - sA });
+            }
+        }
+
+        const s0 = enc.states[0];
+        if (term === 'tb' && inRows(s0)) {
+            for (const t of [0, T]) {
+                if (t >= tA && t <= tB) sc.rings.push({ x: t - tA, y: s0 - sA });
+            }
+        }
+        return sc;
+    }
+
+    // ----- TikZ -----
+    function renderTikz(sc, { standalone }) {
+        const f2 = v => String(+v.toFixed(2));
+        const P = (x, y) => `(${x},${y})`;
         const L = [
-            `% Trellis of the convolutional code (${tokens.join(', ')})_8: ${kind}`,
-            `% K = ${K}, ${S} states, ${n} output bits per transition${rec ? `, feedback polynomial ${tokens[0]}_8` : ''}`,
-            standalone
-                ? '% Generated by the trellis explorer. Standalone document: compile with pdflatex.'
-                : '% Generated by the trellis explorer. Requires \\usepackage{tikz}.',
-            `% Inputs   u = ${uAll.join('')}`,
-            `% Codeword c = ${codeword}`,
-            `% Shown: t = ${tA}..${tB}, states ${bin(sA, m)}..${bin(sB, m)} (state bits: most recent first)`,
+            ...sc.header.map(h => `% ${h}`),
+            standalone ? '% Standalone document: compile with pdflatex.' : '% Requires \\usepackage{tikz}.',
             ...(standalone ? ['\\documentclass[tikz, border=4pt]{standalone}'] : []),
             '\\definecolor{in0}{RGB}{37,99,235}  % input 0',
             '\\definecolor{in1}{RGB}{220,38,38}  % input 1',
             ...(standalone ? ['\\begin{document}'] : []),
-            `\\begin{tikzpicture}[x=${f2(xu)}cm, y=-${f2(yu)}cm,`,
+            `\\begin{tikzpicture}[x=${f2(sc.xu)}cm, y=-${f2(sc.yu)}cm,`,
             '  branch0/.style={in0, opacity=0.35, line width=0.4pt},',
             '  branch1/.style={in1, opacity=0.35, line width=0.4pt},',
             '  path0/.style={in0, line width=1.4pt, line cap=round},',
@@ -1347,117 +1507,199 @@
             ']',
         ];
 
-        if (term === 'zt' && tB > N) {
+        if (sc.tail) {
             L.push('% Tail transitions');
-            L.push(`\\fill[black!6] (${Math.max(N, tA) - tA},-0.5) rectangle (${tB - tA},${rows - 0.5});`);
+            L.push(`\\fill[black!6] (${sc.tail.x1},-0.5) rectangle (${sc.tail.x2},${sc.rows - 0.5});`);
         }
 
         L.push('% Time indices');
-        const tStride = niceStride(cols / 40);
-        for (let t = tA; t <= tB; t++) {
-            if (t % tStride === 0) L.push(`\\node[axis label, anchor=south, yshift=6pt] at ${P(t, sA)} {${t}};`);
-        }
+        for (const { x, text } of sc.timeLabels) L.push(`\\node[axis label, anchor=south, yshift=6pt] at ${P(x, 0)} {${text}};`);
         L.push('% State labels');
-        const sStride = niceStride(rows / 40);
-        for (let s = sA; s <= sB; s++) {
-            if (s % sStride === 0) L.push(`\\node[axis label, anchor=east, xshift=-6pt] at ${P(tA, s)} {${bin(s, m)}};`);
-        }
+        for (const { y, text } of sc.stateLabels) L.push(`\\node[axis label, anchor=east, xshift=-6pt] at ${P(0, y)} {${text}};`);
 
-        if (branches) {
+        if (sc.branches.length) {
             L.push('% All branches (blue: input 0, red: input 1)');
-            for (let t = tA; t < tB; t++) {
-                for (let s = sA; s <= sB; s++) {
-                    if (!valid(t, s)) continue;
-                    for (const b of [0, 1]) {
-                        const s2 = next[2 * s + b];
-                        if (inRows(s2) && valid(t + 1, s2)) L.push(`\\draw[branch${b}] ${P(t, s)} -- ${P(t + 1, s2)};`);
-                    }
-                }
-            }
+            for (const e of sc.branches) L.push(`\\draw[branch${e.b}] ${P(e.x1, e.y1)} -- ${P(e.x2, e.y2)};`);
         }
 
-        if (prev) {
+        if (sc.prev.length) {
             L.push('% Previous path (only where it differs from the current one)');
-            for (let t = tA; t < tB; t++) {
-                const s = prev.states[t], s2 = prev.states[t + 1];
-                if (!ghostAt(prev, enc, t) || !inRows(s) || !inRows(s2)) continue;
-                L.push(`\\draw[prev${prev.uAll[t]}] ${P(t, s)} -- ${P(t + 1, s2)};`);
-            }
+            for (const e of sc.prev) L.push(`\\draw[prev${e.b}] ${P(e.x1, e.y1)} -- ${P(e.x2, e.y2)};`);
         }
 
         L.push('% Encoder path');
-        for (let t = tA; t < tB; t++) {
-            const s = enc.states[t], s2 = enc.states[t + 1];
-            if (!inRows(s) || !inRows(s2)) continue;
-            const lab = labels ? ` node[midway, branch label, text=in${uAll[t]}] {${uAll[t]}/${bin(enc.outs[t], n)}}` : '';
-            L.push(`\\draw[path${uAll[t]}] ${P(t, s)} -- ${P(t + 1, s2)}${lab};`);
+        for (const e of sc.path) {
+            const lab = e.label ? ` node[midway, branch label, text=in${e.b}] {${e.label}}` : '';
+            L.push(`\\draw[path${e.b}] ${P(e.x1, e.y1)} -- ${P(e.x2, e.y2)}${lab};`);
         }
 
         L.push('% States');
-        for (let t = tA; t <= tB; t++) {
-            for (let s = sA; s <= sB; s++) {
-                if (!valid(t, s)) continue;
-                L.push(`\\node[${enc.states[t] === s ? 'on path' : 'state'}] at ${P(t, s)} {};`);
-            }
-        }
-        if (prev) {
+        for (const s of sc.states) L.push(`\\node[${s.on ? 'on path' : 'state'}] at ${P(s.x, s.y)} {};`);
+        if (sc.prevStates.length) {
             L.push('% Previous path states');
-            for (let t = tA; t <= tB; t++) {
-                const ps = prev.states[t];
-                if (ps !== enc.states[t] && inRows(ps)) L.push(`\\node[on path, opacity=0.35] at ${P(t, ps)} {};`);
-            }
+            for (const s of sc.prevStates) L.push(`\\node[on path, opacity=0.35] at ${P(s.x, s.y)} {};`);
         }
 
-        const s0 = enc.states[0];
-        if (term === 'tb' && inRows(s0) && (tA === 0 || tB === T)) {
+        if (sc.rings.length) {
             L.push('% Tailbiting: the path starts and ends in the same state');
-            for (const t of [0, T]) {
-                if (t >= tA && t <= tB) L.push(`\\draw[black!70, dashed] ${P(t, s0)} circle (4.5pt);`);
-            }
+            for (const r of sc.rings) L.push(`\\draw[black!70, dashed] ${P(r.x, r.y)} circle (4.5pt);`);
         }
 
         L.push('\\end{tikzpicture}');
         if (standalone) L.push('\\end{document}');
-        return { text: `${L.join('\n')}\n`, cols, rows, lines: L.length, standalone };
+        return `${L.join('\n')}\n`;
     }
 
-    function updateTikz() {
-        const res = buildTikz(tikzOpts());
-        tikz.code.value = res.text;
-        tikz.info.textContent = tr('tikzInfo', res);
-    }
+    // ----- SVG -----
+    // 1 SVG unit = 1 pt, with the same sizes as the TikZ styles, so both exports
+    // look alike. Plain presentation attributes (no <style>) for portability.
+    function renderSvg(sc) {
+        const PT = 72 / 2.54;                   // points per cm
+        const ux = sc.xu * PT, uy = sc.yu * PT;
+        const FS = 7, CW = 0.6 * FS;            // font size, monospace advance
+        const f2 = v => String(+v.toFixed(2));
+        const X = x => f2(x * ux), Y = y => f2(y * uy);
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-    $('export-tikz').addEventListener('click', () => {
-        if (!app.enc) return;
-        const { tA, tB } = tikzRange(tikzScope());
-        tikz.labels.checked = tB - tA <= 32;   // labels get unreadable on long spans
-        tikz.prev.disabled = !app.prev;
-        tikz.prev.checked = !!app.prev && showPrev;
-        updateTikz();
-        tikz.dialog.showModal();
-        tikz.code.scrollTop = 0;
-    });
+        const half = sc.tail ? uy / 2 : 0;      // the tail band overhangs by half a row
+        const labelW = (sc.stateLabels[0]?.text.length ?? 0) * CW;
+        const left = 8 + labelW + 4;
+        const top = Math.max(8.5 + FS, half) + 4;
+        const right = Math.max(4.5, CW * String(sc.timeLabels.at(-1)?.text ?? '').length / 2) + 4;
+        const bottom = Math.max(4.5, half) + 4;
+        const W = left + sc.cols * ux + right;
+        const H = top + (sc.rows - 1) * uy + bottom;
 
-    for (const el of [...document.querySelectorAll('input[name="tikz-scope"]'), tikz.branches, tikz.labels, tikz.prev, tikz.standalone]) {
-        el.addEventListener('change', updateTikz);
-    }
+        const line = e => `<line x1="${X(e.x1)}" y1="${Y(e.y1)}" x2="${X(e.x2)}" y2="${Y(e.y2)}"/>`;
+        const circle = (p, r) => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${r}"/>`;
+        const L = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            ...sc.header.map(h => `<!-- ${h.replace(/--/g, '- -')} -->`),
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${f2(W)}pt" height="${f2(H)}pt" viewBox="0 0 ${f2(W)} ${f2(H)}"`,
+            `     font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="${FS}">`,
+            `<title>${esc(sc.header[0])}</title>`,
+            `<g transform="translate(${f2(left)},${f2(top)})">`,
+        ];
+        // Segments split by input bit, one <g> per colour.
+        const segments = (comment, segs, attrs) => {
+            if (!segs.length) return;
+            L.push(`<!-- ${comment} -->`);
+            for (const b of [0, 1]) {
+                const mine = segs.filter(e => e.b === b);
+                if (!mine.length) continue;
+                L.push(`<g stroke="${EXPORT_COL[b]}" ${attrs}>`, ...mine.map(line), '</g>');
+            }
+        };
 
-    tikz.copy.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(tikz.code.value);
-            tikz.copy.textContent = tr('copied');
-        } catch {
-            tikz.code.select();
-            tikz.copy.textContent = tr('copyFailed');
+        if (sc.tail) {
+            L.push('<!-- Tail transitions -->');
+            L.push(`<rect x="${X(sc.tail.x1)}" y="${Y(-0.5)}" width="${X(sc.tail.x2 - sc.tail.x1)}" height="${Y(sc.rows)}" fill="#f0f0f0"/>`);
         }
-        setTimeout(() => { tikz.copy.textContent = tr('copy'); }, 1200);
+
+        L.push('<!-- Time indices -->', '<g fill="#666666" text-anchor="middle">');
+        for (const { x, text } of sc.timeLabels) L.push(`<text x="${X(x)}" y="-8.5">${esc(text)}</text>`);
+        L.push('</g>', '<!-- State labels -->', '<g fill="#666666" text-anchor="end">');
+        for (const { y, text } of sc.stateLabels) L.push(`<text x="-8" y="${Y(y)}" dy="0.35em">${esc(text)}</text>`);
+        L.push('</g>');
+
+        segments('All branches (blue: input 0, red: input 1)', sc.branches, 'stroke-width="0.4" stroke-opacity="0.35"');
+        segments('Previous path (only where it differs from the current one)', sc.prev,
+            'stroke-width="2.5" stroke-opacity="0.3" stroke-linecap="round"');
+        segments('Encoder path', sc.path, 'stroke-width="1.4" stroke-linecap="round"');
+
+        const labelled = sc.path.filter(e => e.label);
+        if (labelled.length) {
+            L.push('<!-- Branch labels (input/outputs) -->', '<g text-anchor="middle">');
+            for (const e of labelled) {
+                const cx = (e.x1 + e.x2) / 2, cy = (e.y1 + e.y2) / 2;
+                const w = e.label.length * CW + 2, h = FS + 2;
+                L.push(`<rect x="${f2(cx * ux - w / 2)}" y="${f2(cy * uy - h / 2)}" width="${f2(w)}" height="${h}" fill="#ffffff"/>`);
+                L.push(`<text x="${f2(cx * ux)}" y="${f2(cy * uy)}" dy="0.35em" fill="${EXPORT_COL[e.b]}">${esc(e.label)}</text>`);
+            }
+            L.push('</g>');
+        }
+
+        L.push('<!-- States -->', '<g fill="#ffffff" stroke="#8c8c8c" stroke-width="0.4">');
+        for (const s of sc.states) if (!s.on) L.push(circle(s, 2));
+        L.push('</g>', '<g fill="#000000">');
+        for (const s of sc.states) if (s.on) L.push(circle(s, 2.5));
+        L.push('</g>');
+        if (sc.prevStates.length) {
+            L.push('<!-- Previous path states -->', '<g fill="#000000" fill-opacity="0.35">');
+            for (const s of sc.prevStates) L.push(circle(s, 2.5));
+            L.push('</g>');
+        }
+        if (sc.rings.length) {
+            L.push('<!-- Tailbiting: the path starts and ends in the same state -->');
+            L.push('<g fill="none" stroke="#4d4d4d" stroke-width="0.4" stroke-dasharray="3 3">');
+            for (const r of sc.rings) L.push(circle(r, 4.5));
+            L.push('</g>');
+        }
+
+        L.push('</g>', '</svg>');
+        return `${L.join('\n')}\n`;
+    }
+
+    // ----- Dialog -----
+    function updateExport() {
+        const ex = exporter();
+        const opts = exportOpts();
+        for (const el of exp.dialog.querySelectorAll('[data-formats]')) {
+            el.hidden = !el.dataset.formats.split(/\s+/).includes(ex.id);
+        }
+        for (const r of exp.formats.querySelectorAll('input')) r.checked = r.value === ex.id;
+
+        const sc = buildScene(opts);
+        const text = ex.render(sc, opts);
+        exp.code.value = text;
+        exp.dialog.classList.toggle('has-preview', !!ex.preview);
+        exp.preview.hidden = !ex.preview;
+        if (ex.preview) exp.preview.innerHTML = text;   // generated locally, labels escaped
+        else exp.preview.replaceChildren();
+
+        exp.download.textContent = tr('download', { ext: ex.ext });
+        const lines = text.split('\n').length - 1;
+        const kb = (text.length / 1024).toLocaleString(lang, { maximumFractionDigits: 1 });
+        exp.info.textContent = `${tr('exportInfo', { cols: sc.cols, rows: sc.rows, lines, kb })} · ${ex.note(opts)}`;
+    }
+
+    // The dialog opens on the last format used; the format is chosen inside it.
+    $('export-open').addEventListener('click', () => {
+        if (!app.enc) return;
+        const { tA, tB } = exportRange(exportOpts().scope);
+        exp.labels.checked = tB - tA <= 32;   // labels get unreadable on long spans
+        exp.prev.disabled = !app.prev;
+        exp.prev.checked = !!app.prev && showPrev;
+        updateExport();
+        exp.dialog.showModal();
+        exp.code.scrollTop = 0;
+        exp.preview.scrollTop = 0;
     });
 
-    tikz.download.addEventListener('click', () => {
-        const blob = new Blob([tikz.code.value], { type: 'text/x-tex' });
+    exp.formats.addEventListener('change', e => {
+        if (e.target.name !== 'export-format') return;
+        exp.format = e.target.value;
+        updateExport();
+    });
+    exp.options.addEventListener('change', updateExport);
+
+    exp.copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(exp.code.value);
+            exp.copy.textContent = tr('copied');
+        } catch {
+            exp.code.select();
+            exp.copy.textContent = tr('copyFailed');
+        }
+        setTimeout(() => { exp.copy.textContent = tr('copy'); }, 1200);
+    });
+
+    exp.download.addEventListener('click', () => {
+        const ex = exporter();
+        const blob = new Blob([exp.code.value], { type: ex.mime });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `trellis_${app.code.rec ? 'rsc_' : ''}${app.term}_${app.code.tokens.join('-')}_N${app.N}.tex`;
+        a.download = `trellis_${app.code.rec ? 'rsc_' : ''}${app.term}_${app.code.tokens.join('-')}_N${app.N}.${ex.ext}`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1491,7 +1733,7 @@
         renderDmin();
         if (app.code) writeHash();
         if (app.hover) tooltip.hidden = true;
-        if (tikz.dialog.open) tikz.info.textContent = tr('tikzInfo', buildTikz(tikzOpts()));
+        if (exp.dialog.open) updateExport();
     }
 
     function initialLang() {
@@ -1504,6 +1746,36 @@
 
     for (const btn of document.querySelectorAll('[data-lang]')) {
         btn.addEventListener('click', () => setLang(btn.dataset.lang));
+    }
+
+    // ===== Light / dark theme =====
+    // 'auto' follows the system; 'light' / 'dark' set data-theme on <html>,
+    // which style.css uses to override prefers-color-scheme. The inline script
+    // in index.html applies the saved choice before the first paint.
+    const THEMES = ['auto', 'light', 'dark'];
+
+    function setTheme(t, { save = true } = {}) {
+        const theme = THEMES.includes(t) ? t : 'auto';
+        const root = document.documentElement;
+        if (theme === 'auto') delete root.dataset.theme;
+        else root.dataset.theme = theme;
+        if (save) {
+            try { localStorage.setItem('trellis-theme', theme); } catch { /* storage unavailable */ }
+        }
+        for (const el of document.querySelectorAll('[data-theme-choice]')) {
+            el.classList.toggle('active', el.dataset.themeChoice === theme);
+            el.setAttribute('aria-pressed', String(el.dataset.themeChoice === theme));
+        }
+        readTheme();    // the canvas takes its colours from the CSS variables
+        draw();
+    }
+
+    function savedTheme() {
+        try { return localStorage.getItem('trellis-theme') || 'auto'; } catch { return 'auto'; }
+    }
+
+    for (const btn of document.querySelectorAll('[data-theme-choice]')) {
+        btn.addEventListener('click', () => setTheme(btn.dataset.themeChoice));
     }
 
     // ===== URL hash (shareable state) =====
@@ -1677,7 +1949,7 @@
     });
 
     // ===== Init =====
-    readTheme();
+    setTheme(savedTheme(), { save: false });
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); draw(); });
     const hashLang = readHash();
     lang = I18N[hashLang] ? hashLang : initialLang();
