@@ -1,10 +1,343 @@
 <!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8">
-    <title>Test page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hello, World!</title>
+    <script>
+        // Apply the saved light/dark choice before the first paint (no flash).
+        // 'site-theme' and 'site-lang' are shared by every page of the site.
+        try {
+            const t = localStorage.getItem('site-theme');
+            if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch { /* storage unavailable */ }
+    </script>
+    <style>
+        /* Self-contained styles, same palette and look as trellis/style.css
+           and crc/crc.css. */
+        :root {
+            --bg: #f4f4f1;
+            --panel: #ffffff;
+            --fg: #1d1f23;
+            --muted: #6b7079;
+            --border: #d9dad6;
+            --accent: #2563eb;
+            --accent-soft: #dbe6fd;
+            --mono: ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+            color-scheme: light;
+        }
+        /* Dark palette: follows the system unless the theme switch forces a
+           choice (data-theme on <html>). Keep both blocks identical. */
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #14161a;
+                --panel: #1c1f25;
+                --fg: #e6e7ea;
+                --muted: #9096a0;
+                --border: #33373f;
+                --accent: #6ea0ff;
+                --accent-soft: #1f3157;
+                color-scheme: dark;
+            }
+        }
+        :root[data-theme="dark"] {
+            --bg: #14161a;
+            --panel: #1c1f25;
+            --fg: #e6e7ea;
+            --muted: #9096a0;
+            --border: #33373f;
+            --accent: #6ea0ff;
+            --accent-soft: #1f3157;
+            color-scheme: dark;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--fg);
+            font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .page-head, main { max-width: 1100px; margin: 0 auto; padding-inline: 16px; }
+        .page-head { padding-block: 20px 8px; }
+        .page-head h1 { margin: 0; font-size: 1.6rem; }
+        .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .head-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .switch { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+        .switch button {
+            font: inherit; font-size: 0.82rem; cursor: pointer;
+            border: 0; border-radius: 0; padding: 4px 10px;
+            background: var(--panel); color: var(--muted);
+        }
+        .switch button + button { border-left: 1px solid var(--border); }
+        .switch button.active { background: var(--fg); color: var(--panel); }
+
+        main { padding-bottom: 32px; }
+        .category { margin-top: 22px; }
+        .category > h2 { margin: 0 0 10px; font-size: 1.2rem; }
+
+        /* Collapsible box */
+        .box {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-block: 10px;
+        }
+        .box > summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 1.02rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 10px;
+        }
+        .box > summary::-webkit-details-marker { display: none; }
+        .box > summary::before {
+            content: "";
+            width: 0.5em; height: 0.5em;
+            border-right: 2px solid var(--muted);
+            border-bottom: 2px solid var(--muted);
+            transform: rotate(-45deg);
+            transition: transform 0.15s;
+        }
+        .box[open] > summary::before { transform: rotate(45deg); }
+        .box > summary:hover { background: var(--bg); }
+        .box > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+        /* Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+            padding: 4px 16px 16px;
+        }
+        .card {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--fg);
+            text-decoration: none;
+            transition: border-color 0.12s, background 0.12s;
+        }
+        .card:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .card .code { font: 0.78rem var(--mono); color: var(--muted); }
+        .card .name { font-weight: 600; }
+        .card .desc { font-size: 0.85rem; color: var(--muted); }
+        .card .ext::after { content: " \2197"; color: var(--muted); font-weight: 400; }
+    </style>
 </head>
 <body>
-    <p>Hello, World!</p>
+    <header class="page-head">
+        <div class="head-row">
+            <h1>Hello, World!</h1>
+            <div class="head-tools">
+                <div class="switch" role="group" data-i18n-aria="themeLabel" aria-label="Thème">
+                    <button type="button" data-theme-choice="auto" data-i18n-title="themeAuto" title="Suivre le système">&#9680;</button>
+                    <button type="button" data-theme-choice="light" data-i18n-title="themeLight" title="Clair">&#9728;</button>
+                    <button type="button" data-theme-choice="dark" data-i18n-title="themeDark" title="Sombre">&#9790;</button>
+                </div>
+                <div class="switch" role="group" data-i18n-aria="langLabel" aria-label="Langue">
+                    <button type="button" data-lang="en">EN</button>
+                    <button type="button" data-lang="fr">FR</button>
+                </div>
+            </div>
+        </div>
+    </header>
 
-    <a href="https://github.com/alvalade/formation-Matlab/">Formation Matlab</a>
+    <main>
+        <section class="category">
+            <h2 data-i18n="teaching">Cours dans lesquels j'interviens/suis intervenu</h2>
+
+            <details class="box" open>
+                <summary><span data-i18n="telecom">Filière Télécommunications</span></summary>
+                <div class="cards">
+                    <a class="card" href="https://github.com/alvalade/formation-Matlab/">
+                        <span class="code">ETE5-MATH2</span>
+                        <span class="name ext" data-i18n="ete5math2">Formation MATLAB</span>
+                    </a>
+                    <a class="card" href="https://rtajan.github.io/ts226/">
+                        <span class="code">ETE7-CNUM1</span>
+                        <span class="name ext" data-i18n="ete7cnum1">Codage de canal</span>
+                    </a>
+                    <a class="card" href="https://rtajan.github.io/ete7-cnum2/">
+                        <span class="code">ETE7-CNUM2</span>
+                        <span class="name ext" data-i18n="ete7cnum2">Projet de communications numériques</span>
+                    </a>
+                    <a class="card" href="https://rtajan.github.io/ts113/">
+                        <span class="code">ETE9-CNUM3</span>
+                        <span class="name ext" data-i18n="ete9cnum3">Communications numériques de base</span>
+                    </a>
+                </div>
+            </details>
+
+            <details class="box" open>
+                <summary><span data-i18n="electronics">Filière Électronique</span></summary>
+                <div class="cards">
+                    <a class="card" href="https://remi-giraud.enseirb-matmeca.fr/teaching/EEL5-NUMP1.php">
+                        <span class="code">EEL5-NUMP1</span>
+                        <span class="name ext" data-i18n="eel5nump1">Unix &amp; langage C</span>
+                    </a>
+                    <a class="card" href="https://remi-giraud.enseirb-matmeca.fr/#teaching">
+                        <span class="code">EEL6-NUMP2</span>
+                        <span class="name ext" data-i18n="eel6nump2">Projet d'informatique</span>
+                    </a>
+                    <a class="card" href="https://cours.pages.bordeaux-inp.fr/courses/eel7-tsig3/fr/">
+                        <span class="code">EEL7-TSIG3</span>
+                        <span class="name ext" data-i18n="eel7tsig3">Communications numériques de base</span>
+                    </a>
+                    <a class="card" href="https://yannick-bornat.enseirb-matmeca.fr/wiki/doku.php/pg221:accueil">
+                        <span class="code">EEL8-NUMP3</span>
+                        <span class="name ext" data-i18n="eel8nump3">Programmation objet (mineure numérique)</span>
+                    </a>
+                </div>
+            </details>
+        </section>
+
+        <section class="category">
+            <h2 data-i18n="tools">Outils</h2>
+
+            <details class="box" open>
+                <summary><span data-i18n="channelCoding">Codage de canal</span></summary>
+                <div class="cards">
+                    <a class="card" href="crc/">
+                        <span class="name" data-i18n="crcName">Spectre de distances des CRC</span>
+                        <span class="desc" data-i18n="crcDesc">Spectre de distances d'un polynôme CRC pour une taille de message donnée</span>
+                    </a>
+                    <a class="card" href="trellis/">
+                        <span class="name" data-i18n="trellisName">Explorateur de treillis</span>
+                        <span class="desc" data-i18n="trellisDesc">Codes convolutifs : treillis circulaires ou fermés à zéro, RSC, distance minimale, export TikZ / SVG</span>
+                    </a>
+                </div>
+            </details>
+        </section>
+
+        <section class="category">
+            <h2 data-i18n="research">Recherche</h2>
+
+            <details class="box" open>
+                <summary><span data-i18n="software">Logiciels</span></summary>
+                <div class="cards">
+                    <a class="card" href="https://github.com/aff3ct/aff3ct">
+                        <span class="name ext">AFF3CT</span>
+                        <span class="desc" data-i18n="aff3ctDesc">Boîte à outils pour les codes correcteurs d'erreurs</span>
+                    </a>
+                </div>
+            </details>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            'use strict';
+
+            // ===== Texts (the French ones are also written in the HTML) =====
+            const I18N = {
+                fr: {
+                    themeLabel: 'Thème', themeAuto: 'Suivre le système', themeLight: 'Clair', themeDark: 'Sombre',
+                    langLabel: 'Langue',
+                    teaching: "Cours dans lesquels j'interviens/suis intervenu",
+                    telecom: 'Filière Télécommunications',
+                    electronics: 'Filière Électronique',
+                    ete5math2: 'Formation MATLAB',
+                    ete7cnum1: 'Codage de canal',
+                    ete7cnum2: 'Projet de communications numériques',
+                    ete9cnum3: 'Communications numériques de base',
+                    eel5nump1: 'Unix & langage C',
+                    eel6nump2: "Projet d'informatique",
+                    eel7tsig3: 'Communications numériques de base',
+                    eel8nump3: 'Programmation objet (mineure numérique)',
+                    tools: 'Outils',
+                    channelCoding: 'Codage de canal',
+                    crcName: 'Spectre de distances des CRC',
+                    crcDesc: "Spectre de distances d'un polynôme CRC pour une taille de message donnée",
+                    trellisName: 'Explorateur de treillis',
+                    trellisDesc: 'Codes convolutifs : treillis circulaires ou fermés à zéro, RSC, distance minimale, export TikZ / SVG',
+                    research: 'Recherche',
+                    software: 'Logiciels',
+                    aff3ctDesc: "Boîte à outils pour les codes correcteurs d'erreurs",
+                },
+                en: {
+                    themeLabel: 'Theme', themeAuto: 'Follow the system', themeLight: 'Light', themeDark: 'Dark',
+                    langLabel: 'Language',
+                    teaching: 'Courses I teach in/used to teach in',
+                    telecom: 'Telecommunications track',
+                    electronics: 'Electronics track',
+                    ete5math2: 'MATLAB training',
+                    ete7cnum1: 'Channel coding',
+                    ete7cnum2: 'Digital communications project',
+                    ete9cnum3: 'Digital communications fundamentals',
+                    eel5nump1: 'Unix & C programming',
+                    eel6nump2: 'Programming project',
+                    eel7tsig3: 'Digital communications fundamentals',
+                    eel8nump3: 'Object-oriented programming (digital minor)',
+                    tools: 'Tools',
+                    channelCoding: 'Channel coding',
+                    crcName: 'CRC distance spectrum',
+                    crcDesc: 'Distance spectrum of a CRC polynomial for a given message length',
+                    trellisName: 'Trellis explorer',
+                    trellisDesc: 'Convolutional codes: tailbiting or zero-tail trellises, RSC, minimum distance, TikZ / SVG export',
+                    research: 'Research',
+                    software: 'Software',
+                    aff3ctDesc: 'A toolbox for forward error correction codes',
+                },
+            };
+
+            const store = {
+                get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } },
+            };
+
+            // ===== Language =====
+            function setLang(lang, save = true) {
+                if (!I18N[lang]) return;
+                const T = I18N[lang];
+                document.documentElement.lang = lang;
+                for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T[el.dataset.i18n];
+                for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T[el.dataset.i18nTitle];
+                for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', T[el.dataset.i18nAria]);
+                for (const el of document.querySelectorAll('[data-lang]')) {
+                    el.classList.toggle('active', el.dataset.lang === lang);
+                    el.setAttribute('aria-pressed', String(el.dataset.lang === lang));
+                }
+                if (save) store.set('site-lang', lang);
+            }
+
+            // ===== Theme: 'auto' follows the system, 'light' / 'dark' force it =====
+            function setTheme(theme, save = true) {
+                if (!['auto', 'light', 'dark'].includes(theme)) theme = 'auto';
+                const root = document.documentElement;
+                if (theme === 'auto') delete root.dataset.theme;
+                else root.dataset.theme = theme;
+                for (const el of document.querySelectorAll('[data-theme-choice]')) {
+                    el.classList.toggle('active', el.dataset.themeChoice === theme);
+                    el.setAttribute('aria-pressed', String(el.dataset.themeChoice === theme));
+                }
+                if (save) store.set('site-theme', theme);
+            }
+
+            for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
+            for (const b of document.querySelectorAll('[data-theme-choice]')) b.addEventListener('click', () => setTheme(b.dataset.themeChoice));
+
+            // Another page of the site changed a setting in another tab: follow it.
+            window.addEventListener('storage', e => {
+                if (e.key === 'site-theme') setTheme(e.newValue || 'auto', false);
+                if (e.key === 'site-lang' && I18N[e.newValue]) setLang(e.newValue, false);
+            });
+
+            const savedLang = store.get('site-lang');
+            setLang(I18N[savedLang] ? savedLang
+                : ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en'), false);
+            setTheme(store.get('site-theme') || 'auto', false);
+        })();
+    </script>
 </body>
+</html>

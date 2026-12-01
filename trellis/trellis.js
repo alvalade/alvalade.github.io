@@ -1725,7 +1725,7 @@
         if (!I18N[l]) return;
         lang = l;
         if (save) {
-            try { localStorage.setItem('trellis-lang', l); } catch { /* storage unavailable */ }
+            try { localStorage.setItem('site-lang', l); } catch { /* storage unavailable */ }
         }
         applyStaticText();
         renderStatus();
@@ -1736,11 +1736,14 @@
         if (exp.dialog.open) updateExport();
     }
 
-    function initialLang() {
+    // The site-wide saved choice wins; a shared link's language (hashLang) is
+    // only used by visitors who never picked one; then the browser language.
+    function initialLang(hashLang) {
         try {
-            const saved = localStorage.getItem('trellis-lang');
+            const saved = localStorage.getItem('site-lang');
             if (I18N[saved]) return saved;
         } catch { /* storage unavailable */ }
+        if (I18N[hashLang]) return hashLang;
         return (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
     }
 
@@ -1760,7 +1763,7 @@
         if (theme === 'auto') delete root.dataset.theme;
         else root.dataset.theme = theme;
         if (save) {
-            try { localStorage.setItem('trellis-theme', theme); } catch { /* storage unavailable */ }
+            try { localStorage.setItem('site-theme', theme); } catch { /* storage unavailable */ }
         }
         for (const el of document.querySelectorAll('[data-theme-choice]')) {
             el.classList.toggle('active', el.dataset.themeChoice === theme);
@@ -1771,12 +1774,18 @@
     }
 
     function savedTheme() {
-        try { return localStorage.getItem('trellis-theme') || 'auto'; } catch { return 'auto'; }
+        try { return localStorage.getItem('site-theme') || 'auto'; } catch { return 'auto'; }
     }
 
     for (const btn of document.querySelectorAll('[data-theme-choice]')) {
         btn.addEventListener('click', () => setTheme(btn.dataset.themeChoice));
     }
+
+    // Another page of the site changed a setting in another tab: follow it.
+    window.addEventListener('storage', e => {
+        if (e.key === 'site-theme') setTheme(e.newValue || 'auto', { save: false });
+        if (e.key === 'site-lang' && I18N[e.newValue] && e.newValue !== lang) setLang(e.newValue, { save: false });
+    });
 
     // ===== URL hash (shareable state) =====
     function writeHash() {
@@ -1952,7 +1961,7 @@
     setTheme(savedTheme(), { save: false });
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); draw(); });
     const hashLang = readHash();
-    lang = I18N[hashLang] ? hashLang : initialLang();
+    lang = initialLang(hashLang);
     applyStaticText();
     sizeCanvas();
     applyInputs({ refit: true });

@@ -1,307 +1,232 @@
 /* ==========================================================================
    crc/crc.css — page styling for the CRC distance spectrum tool.
-   Loaded after ../style.css, so it overrides the site defaults on this page.
+   Self-contained (no ../style.css): same palette, header, switches, panels
+   and buttons as trellis/style.css and the home page.
 
-   Every colour is a token on :root, redefined once under [data-theme="dark"].
+   Every colour is a token on :root. The dark values are defined twice, kept
+   identical: under prefers-color-scheme (theme 'auto', no data-theme on
+   <html>) and under [data-theme="dark"] (forced by the switch).
    The plot tokens (--plot-*) are read back from JS by plotColors() in crc.js,
-   so Plotly and the page never drift apart.  The theme is stamped onto <html>
-   by the inline script in index.html, before first paint.
+   so Plotly and the page never drift apart.
    ========================================================================== */
 
 :root {
+    --bg: #f4f4f1;
+    --panel: #ffffff;
+    --fg: #1d1f23;
+    --muted: #6b7079;
+    --border: #d9dad6;
+    --grid: #ececea;
+    --strong: #9aa0a8;          /* hover borders, axes */
+    --c0: #2563eb;              /* accent (input-0 blue on the trellis page) */
+    --c0-soft: #dbe6fd;
+    --error: #b42318;
+    --mono: ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, Consolas, monospace;
     color-scheme: light;
-
-    --bg:           #f4f6f9;
-    --panel:        #ffffff;
-    --panel-2:      #f9fafb;   /* subtle fill: th, pills, callouts */
-    --field:        #fbfcfd;
-    --ink:          #1d2939;
-    --ink-soft:     #667085;
-    --line:         #e4e7ec;
-    --line-strong:  #cfd4dc;
-    --accent:       #2563eb;
-    --accent-in:    #1d4ed8;   /* hover: darker in light, lighter in dark */
-    --accent-soft:  rgba(37, 99, 235, .09);
-    --accent-faint: rgba(37, 99, 235, .05);
-    --accent-ring:  rgba(37, 99, 235, .18);
-    --on-accent:    #ffffff;
-    --danger:       #dc2626;
-    --danger-in:    #b91c1c;
-    --disabled-bg:  #eaecf0;
-    --disabled-ink: #98a2b3;
-
-    --radius:  12px;
-    --shadow:  0 1px 2px rgba(16,24,40,.05), 0 8px 24px -12px rgba(16,24,40,.18);
-    --mono:    ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
 
     /* consumed by plotColors() in crc.js */
     --plot-paper:  #ffffff;
-    --plot-grid:   #e4e7ec;
-    --plot-axis:   #98a2b3;
-    --plot-ink:    #1d2939;
-    --plot-stem:   rgba(37, 99, 235, .45);
+    --plot-grid:   #ececea;
+    --plot-axis:   #9aa0a8;
+    --plot-ink:    #1d1f23;
+    --plot-stem:   rgba(37, 99, 235, 0.45);
     --plot-marker: #2563eb;
     --plot-dmin:   #dc2626;
 }
 
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #14161a;
+        --panel: #1c1f25;
+        --fg: #e6e7ea;
+        --muted: #9096a0;
+        --border: #33373f;
+        --grid: #262a31;
+        --strong: #6b717b;
+        --c0: #6ea0ff;
+        --c0-soft: #1f3157;
+        --error: #ff8a80;
+        color-scheme: dark;
+
+        --plot-paper:  #1c1f25;
+        --plot-grid:   #262a31;
+        --plot-axis:   #6b717b;
+        --plot-ink:    #e6e7ea;
+        --plot-stem:   rgba(110, 160, 255, 0.45);
+        --plot-marker: #6ea0ff;
+        --plot-dmin:   #ff6b6b;
+    }
+}
 :root[data-theme="dark"] {
+    --bg: #14161a;
+    --panel: #1c1f25;
+    --fg: #e6e7ea;
+    --muted: #9096a0;
+    --border: #33373f;
+    --grid: #262a31;
+    --strong: #6b717b;
+    --c0: #6ea0ff;
+    --c0-soft: #1f3157;
+    --error: #ff8a80;
     color-scheme: dark;
 
-    --bg:           #0d1117;
-    --panel:        #161b22;
-    --panel-2:      #1c222b;
-    --field:        #11161d;
-    --ink:          #e6edf3;
-    --ink-soft:     #8b949e;
-    --line:         #262d38;
-    --line-strong:  #39414d;
-    --accent:       #1d63d1;
-    --accent-in:    #2b74e8;
-    --accent-soft:  rgba(96, 165, 250, .14);
-    --accent-faint: rgba(96, 165, 250, .07);
-    --accent-ring:  rgba(96, 165, 250, .30);
-    --on-accent:    #ffffff;
-    --danger:       #c8372f;
-    --danger-in:    #dd4a41;
-    --disabled-bg:  #21262d;
-    --disabled-ink: #6b7480;
-
-    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px -14px rgba(0,0,0,.75);
-
-    --plot-paper:  #161b22;
-    --plot-grid:   #2a323d;
-    --plot-axis:   #6b7480;
-    --plot-ink:    #e6edf3;
-    --plot-stem:   rgba(96, 165, 250, .42);
-    --plot-marker: #60a5fa;
-    --plot-dmin:   #f87171;
+    --plot-paper:  #1c1f25;
+    --plot-grid:   #262a31;
+    --plot-axis:   #6b717b;
+    --plot-ink:    #e6e7ea;
+    --plot-stem:   rgba(110, 160, 255, 0.45);
+    --plot-marker: #6ea0ff;
+    --plot-dmin:   #ff6b6b;
 }
+
+/* ---- page ---------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
+    margin: 0;
     background: var(--bg);
-    color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
-    margin: 0;
-    padding: 40px 20px 80px;
+    color: var(--fg);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.page-head, main {
     max-width: 940px;
-    margin-inline: auto;
-    -webkit-font-smoothing: antialiased;
-    transition: background-color .2s ease, color .2s ease;
+    margin: 0 auto;
+    padding-inline: 16px;
 }
+.page-head { padding-block: 20px 8px; }
+.page-head h1 { margin: 0; font-size: 1.6rem; }
+.page-head .sub { margin: 2px 0 0; color: var(--muted); }
+main { padding-bottom: 40px; }
 
-/* ---- header + theme switch ----------------------------------------------- */
+.head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.head-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-.page-head {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 28px;
-    padding-bottom: 14px;
-    border-bottom: 2px solid var(--line);
-}
-.page-head::after {                       /* the little accent underline */
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -2px;
-    width: 56px;
-    height: 2px;
-    background: var(--accent);
-}
-
-h1 {
-    font-size: 1.75rem;
-    font-weight: 650;
-    letter-spacing: -.02em;
-    margin: 0;
-}
-
-h2 {
-    font-size: .78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .09em;
-    color: var(--ink-soft);
-    margin: 0;
-}
-
-#button_theme {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: .85rem;
-    font-weight: 550;
-    color: var(--ink-soft);
+/* EN/FR and theme switches */
+.switch { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.switch button {
+    border: 0; border-radius: 0;
+    padding: 4px 10px;
+    font-size: 0.82rem;
     background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 7px 15px 7px 12px;
+    color: var(--muted);
 }
-#button_theme:hover:not(:disabled) {
-    background: var(--panel-2);
-    border-color: var(--line-strong);
-    color: var(--ink);
-}
-#theme_icon { font-size: 1rem; line-height: 1; }
+.switch button + button { border-left: 1px solid var(--border); }
+.switch button.active { background: var(--fg); color: var(--panel); border-color: var(--border); }
+.switch button:hover { border-color: var(--border); }
+
+h2 { margin: 0; font-size: 1.15rem; }
 
 /* ---- panels -------------------------------------------------------------- */
 
 form, .flexico {
     background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 20px 22px;
-    margin-bottom: 20px;
-    transition: background-color .2s ease, border-color .2s ease;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-block: 12px;
 }
+.flexico { display: flex; flex-direction: column; gap: 10px; }
 
-/* the parameter form: label / field pairs, no markup change needed */
-form:has(#polynomial_input_field) {
+/* the parameter form: label / field pairs */
+form.params {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
     gap: 10px 18px;
 }
-form:has(#polynomial_input_field) h3 {
-    font-size: .78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-    color: var(--ink-soft);
-    margin: 0;
-}
-form:has(#polynomial_input_field) input[type="submit"] {
-    grid-column: 1 / -1;
-    justify-self: start;
-    margin-top: 6px;
-}
+form.params h3 { margin: 0; font-size: 0.82rem; font-weight: 400; color: var(--muted); }
+form.params label { cursor: pointer; }
+form.params input[type="submit"] { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
 
-/* the lone "start" form needs no card of its own */
-form:has(#button_start) {
-    background: none;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-}
+/* the lone "start" form needs no panel of its own */
+form.start { background: none; border: none; padding: 0; }
+
+.recap > strong { font-size: 0.82rem; font-weight: 400; color: var(--muted); }
 
 /* ---- fields -------------------------------------------------------------- */
 
 input[type="text"] {
     width: 100%;
-    box-sizing: border-box;
-    font-family: var(--mono);
-    font-size: .95rem;
-    color: var(--ink);
-    background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 9px 12px;
-    transition: border-color .15s, box-shadow .15s, background .15s;
+    font: 15px var(--mono);
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
 }
-input[type="text"]:hover  { border-color: var(--line-strong); }
-input[type="text"]:focus {
-    outline: none;
-    background: var(--panel);
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-ring);
-}
+input[type="text"]:hover { border-color: var(--strong); }
+input[type="text"]:focus { outline: 2px solid var(--c0); outline-offset: -1px; }
 
 /* ---- buttons ------------------------------------------------------------- */
 
 button, input[type="submit"] {
     font: inherit;
-    font-weight: 550;
-    font-size: .9rem;
-    color: var(--on-accent);
-    background: var(--accent);
-    border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 9px 18px;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 14px;
     cursor: pointer;
-    transition: background .15s, border-color .15s, box-shadow .15s, transform .05s;
 }
-button:hover:not(:disabled),
-input[type="submit"]:hover:not(:disabled) { background: var(--accent-in); }
-button:active:not(:disabled),
-input[type="submit"]:active:not(:disabled) { transform: translateY(1px); }
-button:focus-visible, input[type="submit"]:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--accent-ring);
-}
-button:disabled, input[type="submit"]:disabled {
-    background: var(--disabled-bg);
-    color: var(--disabled-ink);
-    cursor: not-allowed;
-}
+button:hover:not(:disabled), input[type="submit"]:hover:not(:disabled) { border-color: var(--strong); }
+button:focus-visible, input[type="submit"]:focus-visible { outline: 2px solid var(--c0); outline-offset: 1px; }
 
-/* secondary buttons: cancel is destructive, CSV is quiet */
-#button_cancel:not(:disabled) { background: var(--danger); }
-#button_cancel:not(:disabled):hover { background: var(--danger-in); }
-#button_csv:not(:disabled) {
-    background: var(--panel);
-    color: var(--ink);
-    border-color: var(--line-strong);
-}
-#button_csv:not(:disabled):hover { background: var(--panel-2); }
+/* primary actions: Save / Start */
+input[type="submit"] { background: var(--fg); color: var(--panel); border-color: var(--fg); }
+input[type="submit"]:hover:not(:disabled) { opacity: 0.88; border-color: var(--fg); }
 
-/* ---- the spectrum panel: toolbar on one row ------------------------------ */
+button:disabled, input[type="submit"]:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.flexico:has(#spectrum_plot) {
+/* cancel is destructive */
+#button_cancel:not(:disabled) { color: var(--error); border-color: var(--error); }
+
+/* ---- spectrum panel: toolbar on one row ---------------------------------- */
+
+.flexico.spectrum {
     display: grid;
     grid-template-columns: auto auto auto auto minmax(0, 1fr);
     align-items: center;
-    gap: 14px 10px;
+    gap: 12px 8px;
 }
-.flexico:has(#spectrum_plot) > h2,
-.flexico:has(#spectrum_plot) > p,
-.flexico:has(#spectrum_plot) > .progress,
-.flexico:has(#spectrum_plot) > #spectrum_plot,
-.flexico:has(#spectrum_plot) > table { grid-column: 1 / -1; }
+.flexico.spectrum > h2,
+.flexico.spectrum > p,
+.flexico.spectrum > .progress,
+.flexico.spectrum > #spectrum_plot,
+.flexico.spectrum > table { grid-column: 1 / -1; }
 
-/* radios as small pills next to the buttons */
-.flexico label {
+/* log / linear: same look as the segmented controls of the trellis page */
+.pill {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: .85rem;
-    color: var(--ink-soft);
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 6px 13px 6px 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 11px;
     cursor: pointer;
     user-select: none;
 }
-.flexico label:hover { border-color: var(--line-strong); }
-.flexico label:has(input:checked) {
-    color: var(--accent-in);
-    background: var(--accent-soft);
-    border-color: var(--accent-ring);
-    font-weight: 550;
-}
-.flexico label input[type="radio"] { accent-color: var(--accent); margin: 0; }
+.pill input { position: absolute; opacity: 0; pointer-events: none; }
+.pill:hover { border-color: var(--strong); }
+.pill:has(input:checked) { background: var(--fg); color: var(--panel); border-color: var(--fg); }
+.pill:has(input:focus-visible) { outline: 2px solid var(--c0); outline-offset: 1px; }
 
 /* ---- progress bar -------------------------------------------------------- */
 
-.progress {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-.progress[hidden] { display: none; }      /* beats display:flex above */
+.progress { display: flex; align-items: center; gap: 12px; }
 
 .progress-track {
     position: relative;
     flex: 1 1 auto;
-    height: 10px;
-    background: var(--panel-2);
-    border: 1px solid var(--line);
+    height: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
     border-radius: 999px;
     overflow: hidden;
 }
@@ -309,17 +234,16 @@ button:disabled, input[type="submit"]:disabled {
     height: 100%;
     width: 0;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-in));
-    transition: width .18s ease;
+    background: var(--c0);
+    transition: width 0.18s ease;
 }
 .progress-pct {
     flex: none;
     min-width: 5.5ch;
     text-align: right;
-    font-family: var(--mono);
-    font-size: .82rem;
+    font: 0.82rem var(--mono);
     font-variant-numeric: tabular-nums;
-    color: var(--ink-soft);
+    color: var(--muted);
 }
 
 /* before the first report from the workers: a sweeping bar, no number */
@@ -337,29 +261,19 @@ button:disabled, input[type="submit"]:disabled {
 
 #polynomial_recap_field, #polynomial_tab_field,
 #spectrum_status, #spectrum_summary {
-    font-family: var(--mono);
-    font-size: .88rem;
-    color: var(--ink);
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--accent);
+    font: 0.88rem var(--mono);
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--c0);
     border-radius: 6px;
-    padding: 9px 12px;
+    padding: 8px 12px;
     margin: 0;
     overflow-wrap: anywhere;
-    min-height: 1.2em;
 }
 #polynomial_recap_field:empty, #polynomial_tab_field:empty,
 #spectrum_status:empty, #spectrum_summary:empty { display: none; }
-#spectrum_summary { border-left-color: var(--ink-soft); }
-
-.flexico > strong {
-    font-size: .78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-    color: var(--ink-soft);
-}
+#spectrum_summary { border-left-color: var(--muted); }
 
 /* ---- plot ---------------------------------------------------------------- */
 
@@ -369,13 +283,11 @@ button:disabled, input[type="submit"]:disabled {
 #spectrum_plot {
     width: 100%;
     height: 420px;
-    margin-inline: auto;
     background: var(--plot-paper);
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     overflow: hidden;
 }
-#spectrum_plot[hidden] { display: none; }
 
 /* ---- table: scrollable body, sticky header ------------------------------- */
 
@@ -383,60 +295,42 @@ button:disabled, input[type="submit"]:disabled {
     display: block;
     max-height: 380px;
     overflow-y: auto;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     border-collapse: collapse;
     font-variant-numeric: tabular-nums;
-    font-size: .88rem;
+    font-size: 0.88rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--strong) transparent;
 }
 #spectrum_table:not(:has(tbody tr)) { display: none; }
 #spectrum_table thead, #spectrum_table tbody { display: block; }
 #spectrum_table thead { position: sticky; top: 0; z-index: 1; }
-#spectrum_table tr {
-    display: grid;
-    grid-template-columns: 110px minmax(0, 1fr);
-}
+#spectrum_table tr { display: grid; grid-template-columns: 110px minmax(0, 1fr); }
 #spectrum_table th, #spectrum_table td {
-    padding: 8px 14px;
+    padding: 4px 14px;
     text-align: right;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--grid);
 }
-#spectrum_table th {
-    background: var(--panel-2);
-    color: var(--ink-soft);
-    font-weight: 600;
-    font-size: .78rem;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-}
+#spectrum_table th { background: var(--panel); color: var(--muted); font-weight: 600; }
 #spectrum_table td { font-family: var(--mono); }
-#spectrum_table td:first-child { color: var(--ink-soft); }
-#spectrum_table tbody tr:hover td { background: var(--accent-faint); }
+#spectrum_table td:first-child { color: var(--muted); }
+#spectrum_table tbody tr:hover td { background: var(--c0-soft); }
 #spectrum_table tbody tr:last-child td { border-bottom: none; }
-
-/* thin scrollbar for the table */
-#spectrum_table { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
-#spectrum_table::-webkit-scrollbar { width: 9px; }
-#spectrum_table::-webkit-scrollbar-thumb {
-    background: var(--line-strong); border-radius: 99px; border: 2px solid var(--panel);
-}
 
 /* ---- small screens ------------------------------------------------------- */
 
 @media (max-width: 620px) {
-    body { padding: 24px 14px 60px; }
-    h1 { font-size: 1.4rem; }
-    #theme_label { display: none; }
-    #button_theme { padding: 8px 11px; }
-    form:has(#polynomial_input_field) { grid-template-columns: 1fr; gap: 6px; }
-    form:has(#polynomial_input_field) h3 { margin-top: 8px; }
-    .flexico:has(#spectrum_plot) { grid-template-columns: 1fr 1fr; }
+    .page-head h1 { font-size: 1.35rem; }
+    form.params { grid-template-columns: 1fr; gap: 6px; }
+    form.params h3 { margin-top: 8px; }
+    .flexico.spectrum { grid-template-columns: 1fr 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
-        animation-duration: .01ms !important;
+        animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }

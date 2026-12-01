@@ -4,87 +4,90 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CRC distance spectrum</title>
-    <link rel="stylesheet" type="text/css" href="../style.css">
-    <link rel="stylesheet" type="text/css" href="crc.css">
 
     <script>
-        /* Stamp the theme on <html> before first paint, so there is no flash of
-           light before crc.js runs. Same key and defaults as init_theme(). */
-        (function () {
-            var t = null;
-            try { t = localStorage.getItem("crc-theme"); } catch (e) { /* ignore */ }
-            if (t !== "light" && t !== "dark") {
-                t = (window.matchMedia &&
-                     window.matchMedia("(prefers-color-scheme: dark)").matches)
-                    ? "dark" : "light";
-            }
-            document.documentElement.setAttribute("data-theme", t);
-        })();
+        /* Apply the saved light/dark choice before first paint (no flash).
+           'site-theme' and 'site-lang' are shared by every page of the site;
+           no data-theme means 'auto' (crc.css follows the system). */
+        try {
+            var t = localStorage.getItem("site-theme");
+            if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) { /* storage unavailable */ }
     </script>
 
-    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
-
+    <link rel="stylesheet" type="text/css" href="crc.css">
+    <!-- Plotly served from this site (no third-party request) -->
+    <script src="../scripts/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
     <header class="page-head">
-        <h1>Hello, World!</h1>
-        <button type="button" id="button_theme" onclick="toggle_theme()"
-                title="Switch colour theme" aria-label="Switch colour theme">
-            <span id="theme_icon" aria-hidden="true">🌙</span>
-            <span id="theme_label">Dark</span>
-        </button>
+        <div class="head-row">
+            <h1 data-i18n="title">CRC distance spectrum</h1>
+            <div class="head-tools">
+                <div class="switch" role="group" data-i18n-aria="themeLabel" aria-label="Theme">
+                    <button type="button" data-theme-choice="auto" data-i18n-title="themeAuto" title="Follow the system">&#9680;</button>
+                    <button type="button" data-theme-choice="light" data-i18n-title="themeLight" title="Light">&#9728;</button>
+                    <button type="button" data-theme-choice="dark" data-i18n-title="themeDark" title="Dark">&#9790;</button>
+                </div>
+                <div class="switch" role="group" data-i18n-aria="langLabel" aria-label="Language">
+                    <button type="button" data-lang="en">EN</button>
+                    <button type="button" data-lang="fr">FR</button>
+                </div>
+            </div>
+        </div>
+        <p class="sub" data-i18n="subtitle">Weight distribution of the code formed by a message and its CRC</p>
     </header>
 
-    <form action="javascript:save_polynomial()">
-        <h3>Polynomial</h3>
-        <input type="text" value="0x1021" id="polynomial_input_field">
-        <h3>Degree</h3>
-        <input type="text" value="16" id="polynomial_input_degree">
-        <h3>Msg size</h3>
-        <input type="text" value="64" id="message_size_input_field">
-        <input type="submit" value="save">
-    </form>
+    <main>
+        <form action="javascript:save_polynomial()" class="params">
+            <h3><label for="polynomial_input_field" data-i18n="polynomial">Polynomial</label></h3>
+            <input type="text" value="0x1021" id="polynomial_input_field" spellcheck="false">
+            <h3><label for="polynomial_input_degree" data-i18n="degree">Degree</label></h3>
+            <input type="text" value="16" id="polynomial_input_degree" spellcheck="false">
+            <h3><label for="message_size_input_field" data-i18n="msgSize">Message size</label></h3>
+            <input type="text" value="64" id="message_size_input_field" spellcheck="false">
+            <input type="submit" value="Save" data-i18n-value="save">
+        </form>
 
-    <div class="flexico">
-        <h2>Recapitulatif</h2>
-        <strong>Polynomial:</strong>
-        <p id="polynomial_recap_field"></p>
-        <p id="polynomial_tab_field"></p>
-    </div>
-
-        <form action="javascript:run_spectrum()">
-        <input type="submit" value="start" disabled="true" id="button_start">
-    </form>
-
-    <div class="flexico">
-        <h2>Distance spectrum</h2>
-        <p id="spectrum_status"></p>
-
-        <div class="progress" id="spectrum_progress" hidden>
-            <div class="progress-track" id="spectrum_progress_track"
-                 role="progressbar" aria-label="Enumeration progress"
-                 aria-valuemin="0" aria-valuemax="100">
-                <div class="progress-fill" id="spectrum_progress_fill"></div>
-            </div>
-            <span class="progress-pct" id="spectrum_progress_pct"></span>
+        <div class="flexico recap">
+            <h2 data-i18n="recap">Summary</h2>
+            <strong data-i18n="polyLabel">Polynomial:</strong>
+            <p id="polynomial_recap_field"></p>
+            <p id="polynomial_tab_field"></p>
         </div>
 
-        <p id="spectrum_summary"></p>
-        <button type="button" id="button_cancel" onclick="cancel_spectrum()" disabled>cancel</button>
-        <button type="button" id="button_csv" onclick="export_spectrum_csv()" disabled>Export CSV</button>
-        <label><input type="radio" name="plot_scale" id="plot_scale_log"
-                      onchange="plot_spectrum()" checked> log</label>
-        <label><input type="radio" name="plot_scale" id="plot_scale_lin"
-                      onchange="plot_spectrum()"> linear</label>
-        <div id="spectrum_plot" hidden></div>
+        <form action="javascript:run_spectrum()" class="start">
+            <input type="submit" value="Start" data-i18n-value="start" disabled id="button_start">
+        </form>
 
+        <div class="flexico spectrum">
+            <h2 data-i18n="spectrum">Distance spectrum</h2>
+            <p id="spectrum_status"></p>
 
-        <table id="spectrum_table">
-            <thead><tr><th>w</th><th>A(w)</th></tr></thead>
-            <tbody></tbody>
-        </table>
-    </div>
+            <div class="progress" id="spectrum_progress" hidden>
+                <div class="progress-track" id="spectrum_progress_track"
+                     role="progressbar" data-i18n-aria="progressAria" aria-label="Enumeration progress"
+                     aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-fill" id="spectrum_progress_fill"></div>
+                </div>
+                <span class="progress-pct" id="spectrum_progress_pct"></span>
+            </div>
 
+            <p id="spectrum_summary"></p>
+            <button type="button" id="button_cancel" onclick="cancel_spectrum()" disabled data-i18n="cancel">Cancel</button>
+            <button type="button" id="button_csv" onclick="export_spectrum_csv()" disabled data-i18n="csv">Export CSV</button>
+            <label class="pill"><input type="radio" name="plot_scale" id="plot_scale_log"
+                          onchange="plot_spectrum()" checked> <span data-i18n="log">log</span></label>
+            <label class="pill"><input type="radio" name="plot_scale" id="plot_scale_lin"
+                          onchange="plot_spectrum()"> <span data-i18n="linear">linear</span></label>
+            <div id="spectrum_plot" hidden></div>
+
+            <table id="spectrum_table">
+                <thead><tr><th>w</th><th>A(w)</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </main>
 
     <script src="crc.js"></script>
 </body>

@@ -509,52 +509,174 @@ function set_running(running) {
     document.getElementById("button_cancel").disabled = !running;
 }
 
-/* ---- colour theme --------------------------------------------------------
-   <html data-theme="light|dark"> drives every colour in crc.css, including
-   the --plot-* tokens Plotly reads. index.html stamps it before first paint;
-   here we only keep the button, localStorage and the plot in step.
+/* ---- language and colour theme -------------------------------------------
+   Shared with the rest of the site: 'site-lang' (en|fr) and 'site-theme'
+   (auto|light|dark) in localStorage, written only when the visitor clicks.
+   Theme: no data-theme on <html> means 'auto' (crc.css then follows the OS);
+   data-theme="light|dark" forces it. index.html applies it before first paint.
+   The --plot-* tokens in crc.css follow, so the plot is redrawn on change.
    ------------------------------------------------------------------------ */
 
-const THEME_KEY = "crc-theme";
+const I18N = {
+    en: {
+        title: "CRC distance spectrum",
+        subtitle: "Weight distribution of the code formed by a message and its CRC",
+        langLabel: "Language",
+        themeLabel: "Theme", themeAuto: "Follow the system", themeLight: "Light", themeDark: "Dark",
+        polynomial: "Polynomial",
+        degree: "Degree",
+        msgSize: "Message size",
+        save: "Save",
+        recap: "Summary",
+        polyLabel: "Polynomial:",
+        start: "Start",
+        spectrum: "Distance spectrum",
+        cancel: "Cancel",
+        csv: "Export CSV",
+        log: "log",
+        linear: "linear",
+        progressAria: "Enumeration progress",
+        error: function (p) { return "error: " + p.msg; },
+        enumerating: function (p) {
+            return "enumerating 2^" + p.d + " " + (p.dual ? "dual codewords" : "codewords") +
+                   " (estimated " + p.s + " s)\u2026";
+        },
+        cancelled: "cancelled",
+        done: function (p) { return p.mode + ", done in " + p.s + " s"; },
+        left: function (p) { return p.eta + " left"; },
+        noPlotly: "Plotly did not load; the table and the CSV export still work.",
+        axisW: "Hamming weight w",
+        axisA: "number of codewords A(w)",
+        dropped: function (p) {
+            return p.n + " value" + (p.n > 1 ? "s" : "") +
+                   " exceed double precision and are not drawn \u2014 use the log scale";
+        }
+    },
+    fr: {
+        title: "Spectre de distances des CRC",
+        subtitle: "Distribution des poids du code form\u00e9 par un message et son CRC",
+        langLabel: "Langue",
+        themeLabel: "Th\u00e8me", themeAuto: "Suivre le syst\u00e8me", themeLight: "Clair", themeDark: "Sombre",
+        polynomial: "Polyn\u00f4me",
+        degree: "Degr\u00e9",
+        msgSize: "Taille du message",
+        save: "Valider",
+        recap: "R\u00e9capitulatif",
+        polyLabel: "Polyn\u00f4me :",
+        start: "Lancer",
+        spectrum: "Spectre de distances",
+        cancel: "Annuler",
+        csv: "Exporter en CSV",
+        log: "log",
+        linear: "lin\u00e9aire",
+        progressAria: "Progression de l'\u00e9num\u00e9ration",
+        error: function (p) { return "erreur : " + p.msg; },
+        enumerating: function (p) {
+            return "\u00e9num\u00e9ration de 2^" + p.d + " " + (p.dual ? "mots du code dual" : "mots de code") +
+                   " (estimation : " + p.s + " s)\u2026";
+        },
+        cancelled: "annul\u00e9",
+        done: function (p) { return p.mode + ", termin\u00e9 en " + p.s + " s"; },
+        left: function (p) { return "reste " + p.eta; },
+        noPlotly: "Plotly n'a pas pu \u00eatre charg\u00e9 ; le tableau et l'export CSV fonctionnent toujours.",
+        axisW: "poids de Hamming w",
+        axisA: "nombre de mots de code A(w)",
+        dropped: function (p) {
+            return p.n + " valeur" + (p.n > 1 ? "s d\u00e9passent" : " d\u00e9passe") +
+                   " la pr\u00e9cision double et ne sont pas trac\u00e9es \u2014 utiliser l'\u00e9chelle log";
+        }
+    }
+};
 
-function stored_theme() {
-    try {
-        const t = localStorage.getItem(THEME_KEY);
-        return (t === "light" || t === "dark") ? t : null;
-    } catch (e) { return null; }          /* private mode / file:// */
+let LANG = "en";
+
+/* translated text for key, with parameters for the message functions */
+function tx(key, params) {
+    const v = I18N[LANG][key] !== undefined ? I18N[LANG][key] : I18N.en[key];
+    return typeof v === "function" ? v(params || {}) : v;
 }
 
-function current_theme() {
-    return document.documentElement.getAttribute("data-theme") === "dark"
-        ? "dark" : "light";
+function store_get(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }   /* private mode / file:// */
+}
+function store_set(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
 }
 
-function apply_theme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    const icon  = document.getElementById("theme_icon");
-    const label = document.getElementById("theme_label");
-    /* the button advertises what it switches to, not what is on */
-    if (icon)  icon.textContent  = theme === "dark" ? "\u2600\ufe0f" : "\ud83c\udf19";
-    if (label) label.textContent = theme === "dark" ? "Light" : "Dark";
+/* the status line is kept as [key, params] so it can be re-translated */
+let statusMsg = null;
+function set_status(key, params) {
+    statusMsg = key ? [key, params] : null;
+    render_status();
+}
+function render_status() {
+    document.getElementById("spectrum_status").textContent =
+        statusMsg ? tx(statusMsg[0], statusMsg[1]) : "";
+}
+
+function apply_static_text() {
+    document.documentElement.lang = LANG;
+    document.title = tx("title");
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = tx(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-value]").forEach(function (el) { el.value = tx(el.dataset.i18nValue); });
+    document.querySelectorAll("[data-i18n-title]").forEach(function (el) { el.title = tx(el.dataset.i18nTitle); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+        el.setAttribute("aria-label", tx(el.dataset.i18nAria));
+    });
+    document.querySelectorAll("[data-lang]").forEach(function (el) {
+        el.classList.toggle("active", el.dataset.lang === LANG);
+        el.setAttribute("aria-pressed", String(el.dataset.lang === LANG));
+    });
+}
+
+function set_lang(lang, save) {
+    if (!I18N[lang]) return;
+    LANG = lang;
+    if (save !== false) store_set("site-lang", lang);
+    apply_static_text();
+    render_status();
+    plot_spectrum();                      /* axis titles */
+}
+
+function set_theme(theme, save) {
+    if (theme !== "light" && theme !== "dark") theme = "auto";
+    const root = document.documentElement;
+    if (theme === "auto") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", theme);
+    document.querySelectorAll("[data-theme-choice]").forEach(function (el) {
+        el.classList.toggle("active", el.dataset.themeChoice === theme);
+        el.setAttribute("aria-pressed", String(el.dataset.themeChoice === theme));
+    });
+    if (save !== false) store_set("site-theme", theme);
     plot_spectrum();                      /* redraw in the new palette */
 }
 
-function toggle_theme() {
-    const next = current_theme() === "dark" ? "light" : "dark";
-    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
-    apply_theme(next);
-}
+function init_lang_theme() {
+    const saved = store_get("site-lang");
+    set_lang(I18N[saved] ? saved
+        : ((navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en"), false);
+    set_theme(store_get("site-theme"), false);
 
-/* follow the OS for as long as the user has not picked a side here */
-function init_theme() {
-    apply_theme(stored_theme() || current_theme());
-    if (!window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = function (ev) {
-        if (!stored_theme()) apply_theme(ev.matches ? "dark" : "light");
-    };
-    if (mq.addEventListener) mq.addEventListener("change", onChange);
-    else if (mq.addListener) mq.addListener(onChange);   /* older Safari */
+    document.querySelectorAll("[data-lang]").forEach(function (el) {
+        el.addEventListener("click", function () { set_lang(el.dataset.lang); });
+    });
+    document.querySelectorAll("[data-theme-choice]").forEach(function (el) {
+        el.addEventListener("click", function () { set_theme(el.dataset.themeChoice); });
+    });
+
+    /* another page of the site changed a setting in another tab: follow it */
+    window.addEventListener("storage", function (ev) {
+        if (ev.key === "site-theme") set_theme(ev.newValue, false);
+        if (ev.key === "site-lang" && I18N[ev.newValue]) set_lang(ev.newValue, false);
+    });
+
+    /* in 'auto' the CSS follows the OS by itself; only the plot needs a redraw */
+    if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const onChange = function () { plot_spectrum(); };
+        if (mq.addEventListener) mq.addEventListener("change", onChange);
+        else if (mq.addListener) mq.addListener(onChange);   /* older Safari */
+    }
 }
 
 /* ---- progress bar --------------------------------------------------------
@@ -593,7 +715,7 @@ function progress_report(done, total) {
     let text = pct.toFixed(1) + "%";
     const elapsed = (now - progressT0) / 1000;
     if (frac > 0.01 && frac < 1 && elapsed > 1)
-        text += "  \u00b7  " + eta_text(elapsed * (1 - frac) / frac) + " left";
+        text += "  \u00b7  " + tx("left", { eta: eta_text(elapsed * (1 - frac) / frac) });
     document.getElementById("spectrum_progress_pct").textContent = text;
 }
 
@@ -610,7 +732,6 @@ function eta_text(s) {
 }
 
 function run_spectrum() {
-    const status  = document.getElementById("spectrum_status");
     const summary = document.getElementById("spectrum_summary");
     const tbody   = document.querySelector("#spectrum_table tbody");
     const csvBtn  = document.getElementById("button_csv");
@@ -635,14 +756,12 @@ function run_spectrum() {
         polyLow = polyLowFromInput(
             document.getElementById("polynomial_input_field").value, m);
     } catch (e) {
-        status.textContent = "error: " + e.message;
+        set_status("error", { msg: e.message });
         return;
     }
 
     const plan = crcPlan(m, K);
-    status.textContent = "enumerating 2^" + plan.d + " " +
-        (plan.dual ? "dual codewords" : "codewords") +
-        " (estimated " + plan.seconds.toFixed(1) + " s)…";
+    set_status("enumerating", { d: plan.d, dual: plan.dual, s: plan.seconds.toFixed(1) });
 
     spectrumControl = {};
     set_running(true);
@@ -658,7 +777,8 @@ function run_spectrum() {
     }).catch(function (e) {
         set_running(false);
         progress_stop();
-        status.textContent = e.message === "cancelled" ? "cancelled" : "error: " + e.message;
+        if (e.message === "cancelled") set_status("cancelled");
+        else set_status("error", { msg: e.message });
     });
 }
 
@@ -673,11 +793,10 @@ function bigToText(v) {
 }
 
 function renderSpectrum(res, dt) {
-    const status  = document.getElementById("spectrum_status");
     const summary = document.getElementById("spectrum_summary");
     const tbody   = document.querySelector("#spectrum_table tbody");
 
-    status.textContent = res.mode + ", done in " + (dt / 1000).toFixed(2) + " s";
+    set_status("done", { mode: res.mode, s: (dt / 1000).toFixed(2) });
     summary.textContent =
         "[N=" + res.N + ", K=" + res.K + ", m=" + res.m + "]  " +
         "dmin = " + res.dmin + ",  A(dmin) = " + bigToText(res.Admin);
@@ -762,8 +881,7 @@ function plot_spectrum() {
     if (!spectrumResult || !div) return;
     div.hidden = false;              /* must be laid out before Plotly sizes it */
     if (typeof Plotly === "undefined") {
-        div.textContent =
-            "Plotly did not load; the table and the CSV export still work.";
+        div.textContent = tx("noPlotly");
         return;
     }
 
@@ -812,7 +930,7 @@ function plot_spectrum() {
     }
 
     const yaxis = {
-        title: { text: "number of codewords A(w)" },
+        title: { text: tx("axisA") },
         showgrid: true, gridcolor: C.grid,
         zeroline: true, zerolinecolor: C.axis,
         linecolor: C.axis, mirror: true, ticks: "outside"
@@ -846,7 +964,7 @@ function plot_spectrum() {
         modebar: { color: C.axis, activecolor: C.marker, bgcolor: "rgba(0,0,0,0)" },
         legend: { orientation: "h", x: 0.5, xanchor: "center", y: 1.1 },
         xaxis: {
-            title: { text: "Hamming weight w" },
+            title: { text: tx("axisW") },
             showgrid: true, gridcolor: C.grid,
             zeroline: false,
             linecolor: C.axis, mirror: true, ticks: "outside",
@@ -857,8 +975,7 @@ function plot_spectrum() {
 
     if (dropped > 0) {
         layout.annotations = [{
-            text: dropped + " value" + (dropped > 1 ? "s" : "") +
-                  " exceed double precision and are not drawn — use the log scale",
+            text: tx("dropped", { n: dropped }),
             showarrow: false, xref: "paper", yref: "paper",
             x: 0.5, y: 1.05, font: { color: C.dmin, size: 12 }
         }];
@@ -876,4 +993,4 @@ function plot_spectrum() {
 
 /* ---- boot ---------------------------------------------------------------- */
 
-init_theme();
+init_lang_theme();

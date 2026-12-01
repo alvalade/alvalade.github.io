@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Trellis explorer</title>
     <script>
-        // Apply a saved light/dark choice before the first paint (no flash).
+        // Apply the saved light/dark choice before the first paint (no flash).
+        // 'site-theme' and 'site-lang' are shared by every page of the site.
         try {
-            const t = localStorage.getItem('trellis-theme');
+            const t = localStorage.getItem('site-theme');
             if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
         } catch { /* storage unavailable */ }
     </script>

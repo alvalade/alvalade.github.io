@@ -1,0 +1,127 @@
+body
+{
+    background-color: rgb(200, 200, 200);
+    font-family: marianne;
+    --ploop: 10px;
+    margin:var(--ploop);
+}
+
+.card
+{
+    display:flex;
+    flex-direction: column;
+    gap:10px;
+    text-align: center;
+    font-weight: bold;
+    white-space: nowrap;
+    color: black;
+    font-style: normal;
+    height: fit-content;
+    width:fit-content;
+    padding: 10px;
+    border-radius: 10px;
+    border-width: 3px;
+    border-color: black;
+    border-style: solid;
+    justify-content: center;
+}
+
+a.card
+{
+    text-decoration: none;
+}
+
+.card img
+{
+    display:flex;
+    /* width:128px; */
+    height:128px;
+    max-width:128px;
+    margin:auto;
+}
+
+
+.fill
+{
+    width: 100% !important;
+    box-sizing: border-box;
+}
+
+.flexico
+{
+    display:flex;
+    flex-direction: column;
+    gap: var(--ploop);
+}
+
+.flexiro
+{
+    display:flex;
+    flex-direction: row;
+    gap: var(--ploop);
+}
+
+.flexico.center, .flexiro.center
+{
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.flex
+{
+    display:flex;
+}
+
+.title
+{
+    width: auto;
+    background-color: rgb(200, 200, 200);
+    font-family: marianne;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.cours, .card:hover
+{
+    background-color: rgba(23, 44, 44, 0.822);
+}
+
+.title-text
+{
+    font-size: large;
+}
+
+.boxed
+{
+    height: fit-content;
+    width:fit-content;
+    padding: 10px;
+    border-radius: 10px;
+    border-width: 3px;
+    border-color: black;
+    border-style: solid;
+}
+
+.cours, .recherche
+{
+    background:aqua;
+    
+}
+
+
+.boxed.recherche
+{
+    background-color: bisque;
+}
+
+.boxed .recherche
+{
+    background-color: hotpink;
+}
+
+.collapsible
+{
+    
+}
